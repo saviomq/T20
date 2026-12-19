@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tormenta 20 — Crônicas de Arton &amp; Fichas</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Cinzel, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['EB Garamond', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            white: '#f7edd6',
+            slate: { 300: '#dccaa4', 400: '#b9a47c', 500: '#8f7c58' },
+            arton: {
+              bg: '#120c08',
+              surface: '#1b130d',
+              card: '#251a11',
+              elevated: '#332416',
+              border: '#5b4426',
+              ruby: '#8f1d2c',
+              rubyLight: '#d9606f',
+              gold: '#c9a24a',
+              goldLight: '#ecd08a',
+              goldDark: '#7a5518',
+              emerald: '#238662',
+              sapphire: '#34689c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { font-size: 17px; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #120c08; }
+    ::-webkit-scrollbar-thumb { background: #5b4426; border-radius: 9999px; border: 2px solid #120c08; }
+    ::-webkit-scrollbar-thumb:hover { background: #8f1d2c; }
+    body {
+      background-color: #120c08; color: #e8d9b5;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(143,29,44,.18), transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(201,162,74,.10), transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .62 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+    .font-display { letter-spacing: .05em; text-shadow: 0 1px 0 #000; }
+    h2.font-display::after, h3.font-display::after { content: ""; display: block; height: 1px; margin-top: .4rem; background: linear-gradient(90deg, #c9a24a, rgba(201,162,74,0)); }
+    .nimb-border {
+      position: relative; border: 1px solid #8a6a2f;
+      box-shadow: inset 0 0 0 3px #251a11, inset 0 0 0 4px rgba(201,162,74,.45), 0 14px 30px -14px rgba(0,0,0,.85);
+    }
+    .nimb-border::before, .nimb-border::after { content: "❖"; position: absolute; color: #c9a24a; font-size: 13px; line-height: 1; pointer-events: none; opacity: .9; }
+    .nimb-border::before { top: 7px; left: 10px; } .nimb-border::after { bottom: 7px; right: 10px; }
+    .bg-arton-card { background-image: linear-gradient(180deg, rgba(255,235,190,.04), transparent 45%); }
+    .ruby-glow { box-shadow: 0 10px 28px -10px rgba(143,29,44,.7), inset 0 1px 0 rgba(255,255,255,.15); }
+    .main-tab-btn, .font-display { font-family: 'Cinzel', serif; }
+    button { transition: filter .15s ease, transform .1s ease, background-color .15s ease; }
+    button:active { transform: translateY(1px); }
+    :focus-visible { outline: 2px solid #ecd08a; outline-offset: 2px; }
+    input, select, textarea { font-family: inherit; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-slide { animation: fadeSlide .22s ease-out; }
+    @keyframes tumble { 0% { transform: rotate(-10deg) scale(.95); opacity: 0; } 60% { transform: rotate(3deg) scale(1.02); } 100% { transform: none; opacity: 1; } }
+    #at-rolls-list > div:first-child { animation: tumble .45s ease-out; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-arton-ruby/40 selection:text-white">
+
+  <!-- Toast / Notificações não-bloqueantes -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: CONFIGURAÇÃO DO SUPABASE & SCRIPT SQL                            -->
+  <!-- ======================================================================= -->
+  <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-arton-card nimb-border rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-8 animate-fade-slide">
+      <div class="flex items-start justify-between gap-3 border-b border-arton-border pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-arton-gold">Banco de Dados em Nuvem</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Configurar Supabase &amp; Esquema SQL</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Conecte seu projeto Supabase ou continue usando o Modo Local (<code class="text-arton-gold">localStorage</code>) sem custos.
+          </p>
+        </div>
+        <button id="btn-close-supabase-modal" type="button" class="px-3 py-1.5 rounded-xl bg-arton-elevated hover:bg-arton-ruby/30 text-slate-300 hover:text-white text-xs font-semibold border border-arton-border cursor-pointer">
+          Fechar ✕
+        </button>
+      </div>
+
+      <!-- Formulário de Chaves -->
+      <form id="form-supabase-config" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="sb-url-input" class="block text-xs font-semibold text-slate-300 mb-1">
+              Project URL (Supabase)
+            </label>
+            <input
+              id="sb-url-input"
+              type="url"
+              placeholder="https://seu-projeto.supabase.co"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-xs sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+            />
+          </div>
+          <div>
+            <label for="sb-key-input" class="block text-xs font-semibold text-slate-300 mb-1">
+              Anon / Public API Key
+            </label>
+            <input
+              id="sb-key-input"
+              type="text"
+              placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-xs sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-arton-ruby to-red-700 hover:brightness-110 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Salvar e Conectar Supabase
+          </button>
+          <button
+            id="btn-disconnect-supabase"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-arton-elevated hover:bg-arton-surface text-slate-300 border border-arton-border text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Usar Apenas Modo Local
+          </button>
+          <button id="btn-verify-schema" type="button" class="px-4 py-2.5 rounded-xl bg-arton-sapphire hover:brightness-110 text-white text-xs sm:text-sm font-semibold cursor-pointer">Verificar Esquema SQL</button>
+          <span id="modal-sb-status" class="text-xs font-semibold text-slate-400 ml-auto"></span>
+        </div>
+      </form>
+      <pre id="schema-check-result" class="hidden bg-arton-bg border border-arton-border rounded-xl p-3 text-xs font-mono text-arton-goldLight whitespace-pre-wrap"></pre>
+
+      <!-- Script SQL Prontinho para o SQL Editor -->
+      <div class="space-y-2 pt-2 border-t border-arton-border">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-arton-goldLight">Script SQL para o SQL Editor do Supabase</h3>
+            <p class="text-xs text-slate-400">Copie e execute este código no painel SQL Editor do seu projeto Supabase para criar todas as tabelas e políticas RLS.</p>
+          </div>
+          <button
+            id="btn-copy-sql"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-arton-gold hover:bg-arton-goldLight text-arton-bg font-bold text-xs transition cursor-pointer shrink-0"
+          >
+            Copiar Script SQL
+          </button>
+        </div>
+
+        <pre id="supabase-sql-block" class="bg-arton-bg border border-arton-border rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-64 select-all leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TELA 1: ESTADO DESLOGADO (SOMENTE CRIAÇÃO DE CONTA E LOGIN)             -->
+  <!-- ======================================================================= -->
+  <div id="auth-gate-screen" class="min-h-screen flex flex-col justify-between p-4 sm:p-6">
+    <!-- Topo discreto com configuração do Supabase -->
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-arton-ruby to-arton-goldDark flex items-center justify-center font-display font-bold text-white text-sm shadow"><svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" stroke="#f7edd6" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16 2l11 6.5v13L16 30 5 21.5v-13z"/><path d="M16 2l5 11H11zM5 8.5l6 4.5M27 8.5L21 13M11 13l-6 8.5M21 13l6 8.5M11 13l5 17 5-17M5 21.5L16 30M27 21.5L16 30"/></svg></div>
+        <span class="font-display font-bold text-sm sm:text-base text-arton-goldLight tracking-wide">
+          Crônicas de Arton
+        </span>
+      </div>
+
+      <button
+        id="btn-open-sb-auth"
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-arton-card hover:bg-arton-elevated border border-arton-border text-xs font-semibold text-slate-300 hover:text-arton-goldLight transition cursor-pointer"
+      >
+        <span id="auth-sb-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Configurar Supabase &amp; SQL</span>
+      </button>
+    </div>
+
+    <!-- Card Central Único de Criação de Conta / Login -->
+    <div class="max-w-md w-full mx-auto my-8 bg-arton-card nimb-border rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 animate-fade-slide">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40">
+          Tormenta 20 • Portal do Aventureiro
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">
+          Entre em Arton
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Crie sua conta ou acesse seu perfil para montar fichas no estilo Nimb, criar mesas e rolar dados.
+        </p>
+      </div>
+
+      <!-- Alternador Criar Conta / Entrar -->
+      <div class="grid grid-cols-2 gap-1.5 bg-arton-surface p-1 rounded-xl border border-arton-border">
+        <button
+          id="auth-mode-signup"
+          type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-arton-ruby text-white transition cursor-pointer"
+        >
+          Criar Conta
+        </button>
+        <button
+          id="auth-mode-login"
+          type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer"
+        >
+          Entrar
+        </button>
+      </div>
+
+      <!-- Formulário de Criar Conta -->
+      <form id="form-signup" class="space-y-4">
+        <div>
+          <label for="signup-username" class="block text-xs font-semibold text-slate-300 mb-1">
+            Nome de Usuário / Aventureiro *
+          </label>
+          <input
+            id="signup-username"
+            type="text"
+            required
+            placeholder="Ex.: Valen de Valkaria"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <div>
+          <label for="signup-email" class="block text-xs font-semibold text-slate-300 mb-1">
+            E-mail *
+          </label>
+          <input
+            id="signup-email"
+            type="email"
+            required
+            placeholder="aventureiro@arton.rpg"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <div>
+          <label for="signup-password" class="block text-xs font-semibold text-slate-300 mb-1">
+            Senha *
+          </label>
+          <input
+            id="signup-password"
+            type="password"
+            required
+            minlength="6"
+            placeholder="Mínimo 6 caracteres"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <div>
+          <label for="signup-role" class="block text-xs font-semibold text-slate-300 mb-1">
+            Perfil Padrão
+          </label>
+          <select
+            id="signup-role"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold"
+          >
+            <option value="Jogador">Jogador (Criar Fichas &amp; Participar de Mesas)</option>
+            <option value="Mestre">Mestre (Criar Mesas, Narrar &amp; Rolar Dados)</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-arton-ruby to-red-700 hover:brightness-110 text-white font-bold text-sm transition ruby-glow cursor-pointer"
+        >
+          Criar Conta e Acessar Plataforma
+        </button>
+      </form>
+
+      <!-- Formulário de Login -->
+      <form id="form-login" class="space-y-4 hidden">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-300 mb-1">
+            E-mail *
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            placeholder="aventureiro@arton.rpg"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">
+            Senha *
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-arton-gold to-arton-goldDark hover:brightness-110 text-arton-bg font-bold text-sm transition shadow cursor-pointer"
+        >
+          Entrar na Conta
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-arton-border/70 text-center">
+        <p id="auth-connection-hint" class="text-[11px] text-slate-400">
+          Modo Local ativo: suas contas, fichas e mesas ficam salvas no navegador até você conectar o Supabase.
+        </p>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-500">
+      Crônicas de Arton • 100% Web Estática (HTML, CSS &amp; JavaScript)
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TELA 2: APLICAÇÃO AUTENTICADA (SOMENTE APÓS CRIAR CONTA OU ENTRAR)      -->
+  <!-- ======================================================================= -->
+  <div id="app-authenticated-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Principal -->
+    <header class="sticky top-0 z-30 bg-arton-bg/95 backdrop-blur-md border-b border-arton-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Marca -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-arton-ruby to-arton-goldDark flex items-center justify-center font-display font-bold text-white text-base shadow"><svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" stroke="#f7edd6" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16 2l11 6.5v13L16 30 5 21.5v-13z"/><path d="M16 2l5 11H11zM5 8.5l6 4.5M27 8.5L21 13M11 13l-6 8.5M21 13l6 8.5M11 13l5 17 5-17M5 21.5L16 30M27 21.5L16 30"/></svg></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display text-lg sm:text-xl font-bold text-white tracking-wide">Crônicas de Arton</span>
+              <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40">
+                Estilo Nimb
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Fichas, Mesas &amp; Escudo do Mestre — Tormenta 20</p>
+          </div>
+        </div>
+
+        <!-- Status Supabase, Perfil e Sair -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="conn-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Modo Local
+          </span>
+
+          <div class="flex items-center gap-2 bg-arton-card border border-arton-border rounded-xl px-3 py-1.5 text-xs">
+            <span id="user-display-name" class="font-semibold text-white">Aventureiro</span>
+            <button
+              id="btn-toggle-user-role"
+              type="button"
+              title="Clique para alternar seu papel entre Jogador e Mestre"
+              class="px-2 py-0.5 rounded bg-arton-gold/20 hover:bg-arton-gold/30 text-arton-goldLight font-bold cursor-pointer"
+            >
+              Jogador
+            </button>
+          </div>
+
+          <button
+            id="btn-open-sb-header"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-arton-elevated hover:bg-arton-card border border-arton-border text-xs font-semibold text-slate-200 transition cursor-pointer"
+          >
+            Configurar Supabase
+          </button>
+
+          <button
+            id="btn-logout"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-arton-ruby/20 hover:bg-arton-ruby text-arton-rubyLight hover:text-white border border-arton-ruby/40 text-xs font-semibold transition cursor-pointer"
+          >
+            Sair
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Abas Principais -->
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto border-t border-arton-border/70">
+        <button
+          data-main-tab="fichas"
+          class="main-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-arton-ruby text-white whitespace-nowrap transition cursor-pointer"
+        >
+          1. Fichas (Estilo Nimb)
+        </button>
+        <button
+          data-main-tab="mesas"
+          class="main-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition cursor-pointer"
+        >
+          2. Mesas &amp; Convites
+        </button>
+        <button
+          data-main-tab="mesa-ativa"
+          class="main-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition cursor-pointer flex items-center gap-2"
+        >
+          <span>3. Mesa Ativa</span>
+          <span id="nav-mesa-ativa-tag" class="hidden md:inline-block px-2 py-0.5 rounded-full text-[11px] bg-arton-elevated text-arton-gold border border-arton-gold/30"></span>
+        </button>
+        <button
+          data-main-tab="referencia"
+          class="main-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition cursor-pointer"
+        >
+          4. Referência T20
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- =================================================================== -->
+      <!-- ABA 1: FICHAS (ESTILO NIMB)                                         -->
+      <!-- =================================================================== -->
+      <section id="panel-fichas" class="main-panel space-y-6">
+        <!-- Sub-navegação Estilo Nimb -->
+        <div class="bg-arton-card nimb-border rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-arton-rubyLight">Forja de Aventureiros</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Fichas de Tormenta 20</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Gere heróis aleatórios com um clique ou personalize atributos, perícias, PV, PM e Defesa.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="subtab-minhas-fichas"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-arton-ruby text-white transition cursor-pointer"
+            >
+              Minhas Fichas (<span id="count-my-sheets">0</span>)
+            </button>
+            <button
+              id="subtab-editor-ficha"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-arton-elevated hover:bg-arton-surface text-slate-200 border border-arton-border transition cursor-pointer"
+            >
+              + Criar / Editar Ficha
+            </button>
+            <button
+              id="btn-generate-nimb-hero"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-arton-gold to-arton-goldDark text-arton-bg hover:brightness-110 transition shadow cursor-pointer"
+            >
+              🎲 Gerar Ficha Aleatória (Nimb)
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-ABA A: MINHAS FICHAS -->
+        <div id="view-minhas-fichas" class="space-y-4">
+          <div id="sheets-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- SUB-ABA B: CRIAR / EDITAR FICHA & VISUALIZADOR INTERATIVO -->
+        <div id="view-editor-ficha" class="hidden space-y-6">
+          <!-- Barra de Ações da Ficha em Edição -->
+          <div class="bg-arton-card border border-arton-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40">
+                Ficha Ativa no Editor
+              </span>
+              <span id="editor-sheet-status" class="text-xs text-slate-400">Edição em tempo real</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-nimb-randomize-current"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-arton-elevated hover:bg-arton-gold/20 text-arton-goldLight border border-arton-gold/30 text-xs font-semibold transition cursor-pointer"
+              >
+                🎲 Sortear Tudo (Nimb)
+              </button>
+              <button
+                id="btn-link-sheet-active-table"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-arton-sapphire hover:brightness-110 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Vincular à Mesa Ativa
+              </button>
+              <button
+                id="btn-save-sheet"
+                type="button"
+                class="px-5 py-2 rounded-xl bg-arton-emerald hover:brightness-110 text-white text-xs sm:text-sm font-bold transition shadow cursor-pointer"
+              >
+                Salvar Ficha
+              </button>
+            </div>
+          </div>
+
+          <!-- Passo 1: Identidade, Raça, Classe, Origem e Divindade -->
+          <div class="bg-arton-card nimb-border rounded-2xl p-5 space-y-4">
+            <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+              1. Identidade, Raça, Classe, Origem &amp; Divindade
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+              <div class="lg:col-span-2">
+                <label for="f-name" class="block text-xs font-semibold text-slate-300 mb-1">Nome do Personagem</label>
+                <input id="f-name" type="text" class="w-full px-3.5 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold" />
+              </div>
+
+              <div>
+                <label for="f-level" class="block text-xs font-semibold text-slate-300 mb-1">Nível (1–20)</label>
+                <input id="f-level" type="number" min="1" max="20" value="1" class="w-full px-3.5 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm font-mono text-white focus:outline-none focus:border-arton-gold" />
+              </div>
+
+              <div>
+                <label for="f-race" class="block text-xs font-semibold text-slate-300 mb-1">Raça</label>
+                <select id="f-race" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold"></select>
+              </div>
+
+              <div>
+                <label for="f-class" class="block text-xs font-semibold text-slate-300 mb-1">Classe</label>
+                <select id="f-class" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold"></select>
+              </div>
+
+              <div>
+                <label for="f-origin" class="block text-xs font-semibold text-slate-300 mb-1">Origem</label>
+                <select id="f-origin" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-center">
+              <div>
+                <label for="f-deity" class="block text-xs font-semibold text-slate-300 mb-1">Divindade / Devoção</label>
+                <select id="f-deity" class="w-full px-3.5 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white focus:outline-none focus:border-arton-gold"></select>
+              </div>
+              <div class="sm:col-span-2 bg-arton-surface border border-arton-border rounded-xl p-3 text-xs text-slate-300 space-y-1">
+                <div id="f-race-summary" class="text-arton-goldLight font-medium"></div>
+                <div id="f-class-summary" class="text-slate-400"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Passo 2: Atributos (Compra de 20 Pontos ou 4d6 Drop Lowest) -->
+          <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                  2. Atributos Básicos &amp; Modificadores
+                </h3>
+                <p class="text-xs text-slate-400">
+                  Valores base antes ou com ajuste racial • Compra oficial de 20 pontos (8 a 18) ou rolagem 4d6 drop lowest.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="point-buy-counter" class="px-3 py-1.5 rounded-xl bg-arton-surface border border-arton-border font-mono text-xs font-bold text-arton-goldLight">
+                  Pontos gastos: 0 / 20
+                </span>
+                <button
+                  id="btn-reset-point-buy"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl bg-arton-elevated hover:bg-arton-surface text-xs font-semibold text-slate-200 border border-arton-border cursor-pointer"
+                >
+                  Base 10 (Compra)
+                </button>
+                <button
+                  id="btn-roll-4d6-sheet"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl bg-arton-ruby/20 hover:bg-arton-ruby/40 text-arton-rubyLight border border-arton-ruby/40 text-xs font-semibold cursor-pointer"
+                >
+                  Rolar 4d6 (Descartar Menor)
+                </button>
+              </div>
+            </div>
+
+            <div id="f-attributes-boxes" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+          </div>
+
+          <!-- Passo 3: Visualizador Interativo (PV, PM, Defesa, Deslocamento) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Status Vitais & Combate (5 cols) -->
+            <div class="lg:col-span-5 bg-arton-card nimb-border rounded-2xl p-5 space-y-4">
+              <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                3. Pontos Vitais, Defesa &amp; Deslocamento
+              </h3>
+
+              <!-- PV e PM Interativos -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Card PV -->
+                <div class="bg-arton-surface border border-red-500/30 rounded-xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-red-400">Pontos de Vida</span>
+                    <span id="f-pv-formula" class="text-[10px] font-mono text-slate-400"></span>
+                  </div>
+                  <div class="flex items-baseline justify-center gap-1 font-mono">
+                    <span id="f-pv-current" class="text-2xl font-bold text-white">20</span>
+                    <span class="text-sm text-slate-400">/</span>
+                    <span id="f-pv-max" class="text-lg font-bold text-red-400">20</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button type="button" data-vital="pv" data-delta="-5" class="vital-btn py-1 rounded bg-red-950/70 hover:bg-red-800 text-xs font-mono font-bold text-red-200 cursor-pointer">-5</button>
+                    <button type="button" data-vital="pv" data-delta="-1" class="vital-btn py-1 rounded bg-red-950/70 hover:bg-red-800 text-xs font-mono font-bold text-red-200 cursor-pointer">-1</button>
+                    <button type="button" data-vital="pv" data-delta="1" class="vital-btn py-1 rounded bg-emerald-950/70 hover:bg-emerald-800 text-xs font-mono font-bold text-emerald-200 cursor-pointer">+1</button>
+                    <button type="button" data-vital="pv" data-delta="5" class="vital-btn py-1 rounded bg-emerald-950/70 hover:bg-emerald-800 text-xs font-mono font-bold text-emerald-200 cursor-pointer">+5</button>
+                  </div>
+                </div>
+
+                <!-- Card PM -->
+                <div class="bg-arton-surface border border-sky-500/30 rounded-xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-sky-400">Pontos de Mana</span>
+                    <span id="f-pm-formula" class="text-[10px] font-mono text-slate-400"></span>
+                  </div>
+                  <div class="flex items-baseline justify-center gap-1 font-mono">
+                    <span id="f-pm-current" class="text-2xl font-bold text-white">4</span>
+                    <span class="text-sm text-slate-400">/</span>
+                    <span id="f-pm-max" class="text-lg font-bold text-sky-400">4</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button type="button" data-vital="pm" data-delta="-5" class="vital-btn py-1 rounded bg-sky-950/70 hover:bg-sky-800 text-xs font-mono font-bold text-sky-200 cursor-pointer">-5</button>
+                    <button type="button" data-vital="pm" data-delta="-1" class="vital-btn py-1 rounded bg-sky-950/70 hover:bg-sky-800 text-xs font-mono font-bold text-sky-200 cursor-pointer">-1</button>
+                    <button type="button" data-vital="pm" data-delta="1" class="vital-btn py-1 rounded bg-emerald-950/70 hover:bg-emerald-800 text-xs font-mono font-bold text-emerald-200 cursor-pointer">+1</button>
+                    <button type="button" data-vital="pm" data-delta="5" class="vital-btn py-1 rounded bg-emerald-950/70 hover:bg-emerald-800 text-xs font-mono font-bold text-emerald-200 cursor-pointer">+5</button>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                id="btn-full-rest"
+                type="button"
+                class="w-full py-2 rounded-xl bg-arton-elevated hover:bg-arton-gold/20 text-arton-goldLight border border-arton-gold/30 text-xs font-semibold transition cursor-pointer"
+              >
+                Descanso Completo (Restaurar PV e PM Máximos)
+              </button>
+
+              <!-- Defesa e Deslocamento -->
+              <div class="bg-arton-surface border border-arton-border rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold uppercase text-arton-goldLight">Defesa Total</div>
+                    <div class="text-[11px] text-slate-400">10 + Mod. Des + Armadura + Escudo + Outros</div>
+                  </div>
+                  <div id="f-defense-total" class="font-mono text-2xl font-bold text-arton-goldLight bg-arton-card px-3.5 py-1 rounded-xl border border-arton-gold/30">
+                    10
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label for="f-armor-bonus" class="block text-[11px] text-slate-400 mb-1">Armadura</label>
+                    <input id="f-armor-bonus" type="number" value="0" class="w-full px-2.5 py-1.5 rounded-lg bg-arton-card border border-arton-border text-xs font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="f-shield-bonus" class="block text-[11px] text-slate-400 mb-1">Escudo</label>
+                    <input id="f-shield-bonus" type="number" value="0" class="w-full px-2.5 py-1.5 rounded-lg bg-arton-card border border-arton-border text-xs font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="f-other-def" class="block text-[11px] text-slate-400 mb-1">Outros</label>
+                    <input id="f-other-def" type="number" value="0" class="w-full px-2.5 py-1.5 rounded-lg bg-arton-card border border-arton-border text-xs font-mono text-white" />
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-arton-border/70 text-xs">
+                  <span class="text-slate-400">Tamanho &amp; Deslocamento:</span>
+                  <span id="f-size-speed" class="font-semibold text-slate-200">Médio • 9m (6 quadrados)</span>
+                </div>
+              </div>
+
+              <!-- Habilidades, Poderes, Equipamentos e Anotações -->
+              <div class="space-y-2.5">
+                <div>
+                  <label for="f-abilities" class="block text-xs font-semibold text-slate-300 mb-1">Habilidades Raciais, de Classe &amp; Poderes</label>
+                  <textarea id="f-abilities" rows="3" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs text-slate-200 focus:outline-none focus:border-arton-gold"></textarea>
+                </div>
+                <div>
+                  <label for="f-equipment" class="block text-xs font-semibold text-slate-300 mb-1">Armas, Equipamentos &amp; Tibares (T$)</label>
+                  <textarea id="f-equipment" rows="3" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs text-slate-200 focus:outline-none focus:border-arton-gold"></textarea>
+                </div>
+                <div>
+                  <label for="f-notes" class="block text-xs font-semibold text-slate-300 mb-1">História &amp; Anotações do Personagem</label>
+                  <textarea id="f-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs text-slate-200 focus:outline-none focus:border-arton-gold"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lista Completa das 31 Perícias de Tormenta 20 (7 cols) -->
+            <div class="lg:col-span-7 bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                    4. As Perícias de Tormenta 20
+                  </h3>
+                  <p class="text-xs text-slate-400">
+                    Bônus = ⌊Nível/2⌋ + Mod. Atributo + Bônus de Treino (+2/+4/+6). Clique em 🎲 para rolar <span class="font-mono text-arton-gold">1d20 + Bônus</span>.
+                  </p>
+                </div>
+                <span id="f-train-bonus-pill" class="px-2.5 py-1 rounded-lg bg-arton-surface border border-arton-border font-mono text-xs text-arton-goldLight">
+                  Treino: +2
+                </span>
+              </div>
+
+              <div class="overflow-x-auto max-h-[650px] overflow-y-auto pr-1">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="sticky top-0 bg-arton-card border-b border-arton-border text-slate-400">
+                    <tr>
+                      <th class="py-2 pr-2">Treino</th>
+                      <th class="py-2 px-2">Perícia</th>
+                      <th class="py-2 px-2">Atrib.</th>
+                      <th class="py-2 px-2 text-right">Total</th>
+                      <th class="py-2 pl-2 text-right">Rolar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="f-skills-tbody" class="divide-y divide-arton-border/50"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 2: MESAS & CONVITES                                             -->
+      <!-- =================================================================== -->
+      <section id="panel-mesas" class="main-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Criar Nova Mesa & Entrar por Código (5 cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Entrar por Código -->
+            <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+              <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                Entrar em Mesa por Código
+              </h3>
+              <p class="text-xs text-slate-400">
+                Digite um código de convite no formato <span class="font-mono text-arton-gold">ARTON-XXXX</span>.
+              </p>
+              <form id="form-join-table-code" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="input-join-code"
+                  type="text"
+                  required
+                  placeholder="ARTON-XXXX"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2.5 rounded-xl bg-arton-emerald hover:brightness-110 text-white font-bold text-xs sm:text-sm transition cursor-pointer shrink-0"
+                >
+                  Entrar
+                </button>
+              </form>
+            </div>
+
+            <!-- Criar Nova Mesa -->
+            <div class="bg-arton-card nimb-border rounded-2xl p-5 space-y-4">
+              <div>
+                <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                  Criar Nova Mesa de RPG
+                </h3>
+                <p class="text-xs text-slate-400">Você será definido como Mestre da mesa criada.</p>
+              </div>
+
+              <form id="form-new-table" class="space-y-3.5">
+                <div>
+                  <label for="t-name" class="block text-xs font-semibold text-slate-300 mb-1">Nome da Mesa *</label>
+                  <input
+                    id="t-name"
+                    type="text"
+                    required
+                    placeholder="Ex.: Coração de Rubi — Grupo Alpha"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+                  />
+                </div>
+
+                <div>
+                  <label for="t-desc" class="block text-xs font-semibold text-slate-300 mb-1">Descrição / Cenário em Arton</label>
+                  <textarea
+                    id="t-desc"
+                    rows="3"
+                    placeholder="Ex.: Aventuras em Valkaria, Deheon ou fronteiras da Tormenta..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-arton-surface border border-arton-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-arton-ruby to-red-700 hover:brightness-110 text-white font-bold text-sm transition cursor-pointer"
+                >
+                  + Criar Mesa e Gerar Código ARTON
+                </button>
+              </form>
+            </div>
+
+            <!-- Convites Pendentes Recebidos -->
+            <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+              <h3 class="font-display text-base font-bold text-arton-goldLight">Convites Pendentes</h3>
+              <div id="pending-invites-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Lista de Mesas do Usuário (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-white">Suas Mesas &amp; Campanhas</h3>
+              <span class="text-xs text-slate-400">Selecione qual ficha usar e abra a Mesa Ativa</span>
+            </div>
+            <div id="my-tables-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 3: MESA ATIVA (ESCUDO DO MESTRE & ROLAGEM DE DADOS)             -->
+      <!-- =================================================================== -->
+      <section id="panel-mesa-ativa" class="main-panel hidden space-y-6">
+        <!-- Cabeçalho da Mesa Ativa -->
+        <div class="bg-arton-card nimb-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="at-code-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-arton-gold/15 text-arton-goldLight border border-arton-gold/30">
+                ARTON-XXXX
+              </span>
+              <span id="at-role-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40">
+                Mestre da Mesa
+              </span>
+            </div>
+
+            <h2 id="at-title" class="font-display text-xl sm:text-2xl font-bold text-white">
+              Nenhuma Mesa Ativa
+            </h2>
+
+            <!-- Cena Atual Editável pelo Mestre -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <label for="at-scene-input" class="text-xs font-semibold text-slate-400">Cena Atual:</label>
+              <input
+                id="at-scene-input"
+                type="text"
+                placeholder="Ex.: Taverna do Javali Dourado — Ato I"
+                class="flex-1 min-w-[200px] max-w-md px-3 py-1.5 rounded-lg bg-arton-surface border border-arton-border text-xs text-white focus:outline-none focus:border-arton-gold"
+              />
+              <button
+                id="btn-save-scene"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-arton-elevated hover:bg-arton-gold/20 text-arton-goldLight border border-arton-gold/30 text-xs font-semibold cursor-pointer"
+              >
+                Atualizar Cena
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="btn-copy-at-code"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-arton-elevated hover:bg-arton-surface border border-arton-border text-xs font-semibold text-slate-200 cursor-pointer"
+            >
+              Copiar Código ARTON
+            </button>
+            <label id="gm-allow-players-wrap" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs text-slate-300 cursor-pointer">
+              <input id="chk-allow-player-rolls" type="checkbox" class="accent-arton-gold cursor-pointer" />
+              <span>Liberar rolagem aos jogadores</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Grade Principal: Escudo de Rolagem do Mestre (7 cols) + Participantes & Notas (5 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- COLUNA ESQUERDA: CONSOLE DE ROLAGEM DO MESTRE -->
+          <div class="xl:col-span-7 space-y-6">
+            <div id="gm-dice-console" class="bg-arton-card nimb-border rounded-2xl p-5 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-arton-border pb-4">
+                <div>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-arton-goldLight">
+                    Escudo de Rolagem do Mestre (T20)
+                  </h3>
+                  <p id="dice-permission-msg" class="text-xs text-slate-400 mt-0.5">
+                    Role qualquer dado clássico, aplique CD alvo e utilize rolagens ocultas atrás do escudo.
+                  </p>
+                </div>
+
+                <label class="inline-flex items-center gap-2 bg-arton-surface border border-amber-500/30 px-3 py-2 rounded-xl cursor-pointer select-none">
+                  <input id="dice-secret-chk" type="checkbox" class="accent-arton-gold w-4 h-4 cursor-pointer" />
+                  <span class="text-xs font-semibold text-amber-300">Rolagem Oculta (Só Mestre)</span>
+                </label>
+              </div>
+
+              <!-- Botões Rápidos de Todos os Dados Clássicos -->
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  Dados Clássicos &amp; Tormenta 20 (Clique Rápido)
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
+                  <button type="button" data-die="2" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d2</button>
+                  <button type="button" data-die="3" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d3</button>
+                  <button type="button" data-die="4" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d4</button>
+                  <button type="button" data-die="6" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d6</button>
+                  <button type="button" data-die="8" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d8</button>
+                  <button type="button" data-die="10" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d10</button>
+                  <button type="button" data-die="12" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d12</button>
+                  <button type="button" data-die="20" class="die-quick-btn py-2.5 rounded-xl bg-arton-elevated hover:bg-arton-ruby border border-arton-gold/40 font-mono text-xs sm:text-sm font-bold text-arton-goldLight hover:text-white transition cursor-pointer">d20</button>
+                  <button type="button" data-die="100" class="die-quick-btn py-2.5 rounded-xl bg-arton-surface hover:bg-arton-ruby/25 border border-arton-border hover:border-arton-ruby font-mono text-xs sm:text-sm font-bold text-white transition cursor-pointer">d%</button>
+                </div>
+              </div>
+
+              <!-- Formulário Customizado -->
+              <form id="form-table-roll" class="bg-arton-surface border border-arton-border rounded-xl p-4 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label for="r-count" class="block text-xs font-semibold text-slate-300 mb-1">Qtd. (1–20)</label>
+                    <input id="r-count" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-sm font-mono text-white" />
+                  </div>
+
+                  <div>
+                    <label for="r-sides" class="block text-xs font-semibold text-slate-300 mb-1">Dado</label>
+                    <select id="r-sides" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-sm font-mono text-white">
+                      <option value="2">d2</option>
+                      <option value="3">d3</option>
+                      <option value="4">d4</option>
+                      <option value="6">d6</option>
+                      <option value="8">d8</option>
+                      <option value="10">d10</option>
+                      <option value="12">d12</option>
+                      <option value="20" selected>d20</option>
+                      <option value="100">d% (1-100)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="r-mod" class="block text-xs font-semibold text-slate-300 mb-1">Mod. (-20 a +50)</label>
+                    <input id="r-mod" type="number" min="-20" max="50" value="0" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-sm font-mono text-white" />
+                  </div>
+
+                  <div>
+                    <label for="r-dc" class="block text-xs font-semibold text-slate-300 mb-1">CD Alvo (Opcional)</label>
+                    <input id="r-dc" type="number" min="1" max="100" placeholder="Ex.: 15" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-sm font-mono text-white placeholder-slate-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="r-drop" class="block text-xs font-semibold text-slate-300 mb-1">Regra Especial</label>
+                    <select id="r-drop" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-xs sm:text-sm text-white">
+                      <option value="0">Normal (Somar todos os dados)</option>
+                      <option value="1">Descartar 1 menor (ex.: 4d6 drop lowest)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="r-desc" class="block text-xs font-semibold text-slate-300 mb-1">Descrição do Teste</label>
+                    <input id="r-desc" type="text" placeholder="Ex.: Teste de Percepção ou Ataque" class="w-full px-3 py-2 rounded-lg bg-arton-card border border-arton-border text-xs sm:text-sm text-white placeholder-slate-500" />
+                  </div>
+                </div>
+
+                <button
+                  id="btn-submit-roll"
+                  type="submit"
+                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-arton-ruby to-red-700 hover:brightness-110 text-white font-bold text-sm transition ruby-glow cursor-pointer"
+                >
+                  🎲 Executar Rolagem na Mesa
+                </button>
+              </form>
+
+              <!-- Atalhos Rápidos T20 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-t20-shortcut="iniciativa" class="t20-shortcut-btn p-2.5 rounded-xl bg-arton-surface hover:bg-arton-elevated border border-arton-border text-left cursor-pointer">
+                  <div class="text-xs font-bold text-arton-goldLight">Iniciativa</div>
+                  <div class="font-mono text-[10px] text-slate-400">1d20 + Mod</div>
+                </button>
+                <button type="button" data-t20-shortcut="ataque" class="t20-shortcut-btn p-2.5 rounded-xl bg-arton-surface hover:bg-arton-elevated border border-arton-border text-left cursor-pointer">
+                  <div class="text-xs font-bold text-arton-goldLight">Ataque</div>
+                  <div class="font-mono text-[10px] text-slate-400">1d20 + Mod</div>
+                </button>
+                <button type="button" data-t20-shortcut="resistencia" class="t20-shortcut-btn p-2.5 rounded-xl bg-arton-surface hover:bg-arton-elevated border border-arton-border text-left cursor-pointer">
+                  <div class="text-xs font-bold text-arton-goldLight">Resistência</div>
+                  <div class="font-mono text-[10px] text-slate-400">Fort / Ref / Von</div>
+                </button>
+                <button type="button" data-t20-shortcut="4d6" class="t20-shortcut-btn p-2.5 rounded-xl bg-arton-surface hover:bg-arton-elevated border border-arton-border text-left cursor-pointer">
+                  <div class="text-xs font-bold text-emerald-300">4d6 Drop</div>
+                  <div class="font-mono text-[10px] text-slate-400">Descarta menor</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Histórico de Rolagens -->
+            <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                  Histórico de Rolagens da Sessão
+                </h3>
+                <button id="btn-clear-table-rolls" type="button" class="px-3 py-1.5 rounded-lg bg-arton-elevated hover:bg-arton-ruby/30 text-xs text-slate-300 border border-arton-border cursor-pointer">
+                  Limpar Histórico
+                </button>
+              </div>
+              <div id="at-rolls-list" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA: PARTICIPANTES COM FICHAS & CONVITE & NOTAS -->
+          <div class="xl:col-span-5 space-y-6">
+            <!-- Participantes e Fichas Vinculadas -->
+            <div class="bg-arton-card nimb-border rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">
+                  Grupo &amp; Fichas Vinculadas
+                </h3>
+                <span id="at-members-count" class="text-xs font-mono text-slate-400">1 membro</span>
+              </div>
+
+              <!-- Convidar por E-mail -->
+              <form id="form-at-invite" class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="at-invite-email"
+                  type="email"
+                  required
+                  placeholder="Convidar jogador por e-mail..."
+                  class="flex-1 px-3 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded-xl bg-arton-gold hover:bg-arton-goldLight text-arton-bg font-bold text-xs transition cursor-pointer shrink-0"
+                >
+                  Convidar
+                </button>
+              </form>
+
+              <div id="at-participants-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Bloco de Notas da Sessão -->
+            <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-arton-goldLight">Bloco de Notas da Sessão</h3>
+                  <p class="text-xs text-slate-400">Anotações compartilhadas ou do Mestre</p>
+                </div>
+                <button
+                  id="btn-save-at-notes"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-xl bg-arton-emerald hover:brightness-110 text-white text-xs font-bold transition cursor-pointer"
+                >
+                  Salvar Notas
+                </button>
+              </div>
+              <textarea
+                id="at-notes-textarea"
+                rows="8"
+                placeholder="Anote NPCs, pistas, iniciativas ou recompensas em Tibares..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-arton-surface border border-arton-border text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 4: REFERÊNCIA T20                                               -->
+      <!-- =================================================================== -->
+      <section id="panel-referencia" class="main-panel hidden space-y-6">
+        <div class="bg-arton-card nimb-border rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-arton-gold">Consulta Rápida</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Referência Básica de Tormenta 20</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Resumos objetivos das mecânicas, raças, classes e progressão de nível.</p>
+          </div>
+
+          <input
+            id="ref-search-input"
+            type="search"
+            placeholder="Filtrar raça, classe ou regra..."
+            class="w-full md:w-72 px-3.5 py-2 rounded-xl bg-arton-surface border border-arton-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-arton-gold"
+          />
+        </div>
+
+        <!-- Sub-abas de Referência -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-ref-tab="mecanica" class="ref-subtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-arton-ruby text-white cursor-pointer">Mecânica &amp; Compra de Pontos</button>
+          <button type="button" data-ref-tab="racas" class="ref-subtab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-arton-card text-slate-300 border border-arton-border cursor-pointer">As 17 Raças</button>
+          <button type="button" data-ref-tab="classes" class="ref-subtab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-arton-card text-slate-300 border border-arton-border cursor-pointer">As 14 Classes</button>
+          <button type="button" data-ref-tab="niveis" class="ref-subtab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-arton-card text-slate-300 border border-arton-border cursor-pointer">Níveis (1º ao 20º) &amp; Patamares</button>
+        </div>
+
+        <div id="ref-content-area" class="space-y-6"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT COMPLETO: NIMB GENERATOR, SUPABASE + LOCALSTORAGE, DADOS     -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // CONSTANTES DE CONFIGURAÇÃO DO SUPABASE (Preencha aqui ou via interface)
+      // =========================================================================
+      const DEFAULT_SUPABASE_URL = "";
+      const DEFAULT_SUPABASE_ANON_KEY = "";
+
+      const STORAGE_KEYS = {
+        SB_URL: 'arton_t20_sb_url',
+        SB_KEY: 'arton_t20_sb_key',
+        LOCAL_DB: 'arton_t20_local_db_v2',
+        ACTIVE_SESSION: 'arton_t20_active_session_v2',
+      };
+
+      // =========================================================================
+      // SCRIPT SQL COMPLETO PARA O SUPABASE SQL EDITOR
+      // =========================================================================
+      const SUPABASE_SETUP_SQL = `-- Tormenta 20 · Crônicas de Arton — esquema Supabase (idempotente: pode rodar mais de uma vez)
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text not null, email text not null,
+  default_role text not null default 'Jogador' check (default_role in ('Jogador','Mestre')),
+  created_at timestamptz not null default now());
+insert into public.profiles (id, username, email)
+select u.id, coalesce(u.raw_user_meta_data->>'username', split_part(u.email,'@',1)), u.email
+from auth.users u on conflict (id) do nothing;
+
+create table if not exists public.characters (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null, race text not null, class_name text not null, origin text not null,
+  deity text not null default 'Sem Devoção',
+  level int not null default 1 check (level between 1 and 20),
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+
+create table if not exists public.tables (
+  id uuid primary key default gen_random_uuid(),
+  gm_id uuid not null references auth.users(id) on delete cascade,
+  name text not null, description text default '', invite_code text unique not null,
+  current_scene text default 'Início da Aventura em Arton',
+  allow_player_rolls boolean not null default false,
+  session_notes text default '', created_at timestamptz not null default now());
+
+create table if not exists public.table_members (
+  id uuid primary key default gen_random_uuid(),
+  table_id uuid not null references public.tables(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  character_id uuid references public.characters(id) on delete set null,
+  role text not null default 'Jogador' check (role in ('Jogador','Mestre')),
+  joined_at timestamptz not null default now(), unique (table_id, user_id));
+-- tabelas criadas pela versão antiga: aponta user_id para profiles (necessário ao embed do PostgREST)
+do $$ begin
+  alter table public.table_members drop constraint if exists table_members_user_id_fkey;
+  alter table public.table_members add constraint table_members_user_id_fkey
+    foreign key (user_id) references public.profiles(id) on delete cascade;
+exception when others then raise notice 'FK table_members: %', sqlerrm; end $$;
+
+create table if not exists public.table_invites (
+  id uuid primary key default gen_random_uuid(),
+  table_id uuid not null references public.tables(id) on delete cascade,
+  invited_email text not null,
+  status text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now());
+create unique index if not exists table_invites_pending_uq
+  on public.table_invites (table_id, lower(invited_email)) where status = 'pending';
+
+create table if not exists public.dice_rolls (
+  id uuid primary key default gen_random_uuid(),
+  table_id uuid not null references public.tables(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  roller_name text not null, roller_role text not null,
+  formula text not null, description text default '',
+  results jsonb not null default '{}'::jsonb, modifier int not null default 0,
+  total int not null, dc int, is_secret boolean not null default false,
+  created_at timestamptz not null default now());
+
+-- Cria o perfil automaticamente (funciona mesmo com confirmação de e-mail ligada)
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username, email, default_role)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data->>'username',''), split_part(new.email,'@',1)), new.email,
+          case when new.raw_user_meta_data->>'default_role' = 'Mestre' then 'Mestre' else 'Jogador' end)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Funções auxiliares (security definer evita recursão de RLS)
+create or replace function public.is_table_gm(p_table uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.tables where id = p_table and gm_id = auth.uid()) $$;
+create or replace function public.is_table_member(p_table uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_table_gm(p_table)
+      or exists (select 1 from public.table_members where table_id = p_table and user_id = auth.uid()) $$;
+create or replace function public.can_roll(p_table uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.tables t where t.id = p_table and (t.gm_id = auth.uid()
+    or (t.allow_player_rolls and exists (select 1 from public.table_members m where m.table_id = t.id and m.user_id = auth.uid())))) $$;
+create or replace function public.has_invite(p_table uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.table_invites where table_id = p_table and status = 'pending'
+    and lower(invited_email) = lower(coalesce(auth.jwt()->>'email',''))) $$;
+create or replace function public.shares_table_with(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.table_members a join public.table_members b on a.table_id = b.table_id
+    where a.user_id = auth.uid() and b.user_id = p_user) $$;
+
+-- RPCs usadas pelo site
+create or replace function public.create_table(p_name text, p_description text default '', p_character uuid default null)
+returns public.tables language plpgsql security definer set search_path = public as $$
+declare v_code text; v_chars text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; v_row public.tables;
+begin
+  if auth.uid() is null then raise exception 'Não autenticado'; end if;
+  loop
+    v_code := 'ARTON-';
+    for i in 1..4 loop v_code := v_code || substr(v_chars, 1 + floor(random()*length(v_chars))::int, 1); end loop;
+    exit when not exists (select 1 from public.tables where invite_code = v_code);
+  end loop;
+  insert into public.tables (gm_id, name, description, invite_code)
+  values (auth.uid(), left(trim(p_name),120), coalesce(p_description,''), v_code) returning * into v_row;
+  insert into public.table_members (table_id, user_id, character_id, role)
+  values (v_row.id, auth.uid(), (select id from public.characters where id = p_character and user_id = auth.uid()), 'Mestre');
+  return v_row;
+end $$;
+
+create or replace function public.join_table_by_code(p_code text)
+returns public.tables language plpgsql security definer set search_path = public as $$
+declare v_row public.tables;
+begin
+  if auth.uid() is null then raise exception 'Não autenticado'; end if;
+  select * into v_row from public.tables where invite_code = upper(trim(p_code));
+  if not found then raise exception 'Código não encontrado'; end if;
+  insert into public.table_members (table_id, user_id, role)
+  values (v_row.id, auth.uid(), case when v_row.gm_id = auth.uid() then 'Mestre' else 'Jogador' end)
+  on conflict (table_id, user_id) do nothing;
+  return v_row;
+end $$;
+
+create or replace function public.accept_invite(p_invite uuid)
+returns public.tables language plpgsql security definer set search_path = public as $$
+declare v_inv public.table_invites; v_row public.tables;
+begin
+  select * into v_inv from public.table_invites where id = p_invite and status = 'pending'
+    and lower(invited_email) = lower(coalesce(auth.jwt()->>'email',''));
+  if not found then raise exception 'Convite inválido'; end if;
+  update public.table_invites set status = 'accepted' where id = v_inv.id;
+  insert into public.table_members (table_id, user_id, role) values (v_inv.table_id, auth.uid(), 'Jogador')
+  on conflict (table_id, user_id) do nothing;
+  select * into v_row from public.tables where id = v_inv.table_id;
+  return v_row;
+end $$;
+
+create or replace function public.link_character(p_table uuid, p_character uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_character is not null and not exists (select 1 from public.characters where id = p_character and user_id = auth.uid())
+    then raise exception 'Ficha inválida'; end if;
+  update public.table_members set character_id = p_character where table_id = p_table and user_id = auth.uid();
+  if not found then raise exception 'Você não participa desta mesa'; end if;
+end $$;
+
+revoke execute on function public.create_table(text,text,uuid), public.join_table_by_code(text),
+  public.accept_invite(uuid), public.link_character(uuid,uuid) from public, anon;
+grant execute on function public.create_table(text,text,uuid), public.join_table_by_code(text),
+  public.accept_invite(uuid), public.link_character(uuid,uuid) to authenticated;
+
+-- Row Level Security
+alter table public.profiles enable row level security;
+alter table public.characters enable row level security;
+alter table public.tables enable row level security;
+alter table public.table_members enable row level security;
+alter table public.table_invites enable row level security;
+alter table public.dice_rolls enable row level security;
+
+drop policy if exists "profiles_select" on public.profiles;
+create policy "profiles_select" on public.profiles for select to authenticated
+  using (id = auth.uid() or public.shares_table_with(id));
+drop policy if exists "profiles_write" on public.profiles;
+create policy "profiles_write" on public.profiles for all to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists "characters_owner" on public.characters;
+create policy "characters_owner" on public.characters for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "characters_table_view" on public.characters;
+create policy "characters_table_view" on public.characters for select to authenticated
+  using (exists (select 1 from public.table_members tm where tm.character_id = characters.id and public.is_table_member(tm.table_id)));
+
+drop policy if exists "tables_select" on public.tables;
+create policy "tables_select" on public.tables for select to authenticated
+  using (gm_id = auth.uid() or public.is_table_member(id) or public.has_invite(id));
+drop policy if exists "tables_gm_write" on public.tables;
+create policy "tables_gm_write" on public.tables for all to authenticated
+  using (gm_id = auth.uid()) with check (gm_id = auth.uid());
+
+drop policy if exists "members_select" on public.table_members;
+create policy "members_select" on public.table_members for select to authenticated
+  using (public.is_table_member(table_id));
+drop policy if exists "members_leave_or_kick" on public.table_members;
+create policy "members_leave_or_kick" on public.table_members for delete to authenticated
+  using (user_id = auth.uid() or public.is_table_gm(table_id));
+
+drop policy if exists "invites_select" on public.table_invites;
+create policy "invites_select" on public.table_invites for select to authenticated
+  using (public.is_table_gm(table_id) or lower(invited_email) = lower(coalesce(auth.jwt()->>'email','')));
+drop policy if exists "invites_gm_write" on public.table_invites;
+create policy "invites_gm_write" on public.table_invites for all to authenticated
+  using (public.is_table_gm(table_id)) with check (public.is_table_gm(table_id));
+
+drop policy if exists "rolls_select" on public.dice_rolls;
+create policy "rolls_select" on public.dice_rolls for select to authenticated
+  using (public.is_table_member(table_id) and (not is_secret or public.is_table_gm(table_id) or user_id = auth.uid()));
+drop policy if exists "rolls_insert" on public.dice_rolls;
+create policy "rolls_insert" on public.dice_rolls for insert to authenticated
+  with check (user_id = auth.uid() and public.can_roll(table_id) and (not is_secret or public.is_table_gm(table_id)));
+drop policy if exists "rolls_gm_delete" on public.dice_rolls;
+create policy "rolls_gm_delete" on public.dice_rolls for delete to authenticated
+  using (public.is_table_gm(table_id));
+
+-- Realtime (rolagens, cena/permissões da mesa e participantes)
+do $$ declare t text; begin
+  foreach t in array array['dice_rolls','tables','table_members'] loop
+    begin execute format('alter publication supabase_realtime add table public.%I', t);
+    exception when duplicate_object or undefined_object then null; end;
+  end loop; end $$;
+`;
+
+      // =========================================================================
+      // DADOS COMPLETOS DO SISTEMA TORMENTA 20 (LIVRO BÁSICO)
+      // =========================================================================
+      const RACES_DATA = [
+        { name: 'Humano', mods: '+1 em três atributos distintos', size: 'Médio', speed: '9m', summary: 'Versátil (+2 perícias treinadas e +1 poder geral à escolha).' },
+        { name: 'Anão', mods: 'CON +2, SAB +1, DES -1', size: 'Médio', speed: '6m', summary: 'Duro como Pedra (+3 PV iniciais e +1/nível), visão no escuro e deslocamento sem penalidade de carga.' },
+        { name: 'Dahllan', mods: 'SAB +2, DES +1, INT -1', size: 'Médio', speed: '9m', summary: 'Amiga das Plantas e Armadura de Allihanna (+2 Defesa natural como reação por cena).' },
+        { name: 'Elfo', mods: 'INT +2, DES +1, CON -1', size: 'Médio', speed: '12m', summary: 'Graça de Glórienn (+1 PM/nível), Sentidos Élficos (+2 Misticismo e Percepção) e visão na penumbra.' },
+        { name: 'Goblin', mods: 'DES +2, INT +1, CAR -1', size: 'Pequeno', speed: '9m', summary: 'Peste Escondida (+2 Furtividade, Ladinagem e Ofício), visão no escuro e escalada 6m.' },
+        { name: 'Lefou', mods: '+1 em três atributos distintos, CAR -1', size: 'Médio', speed: '9m', summary: 'Cria da Tormenta e Deformidade (+2 em perícias à escolha e acesso a poderes da Tormenta).' },
+        { name: 'Minotauro', mods: 'FOR +2, CON +1, SAB -1', size: 'Médio', speed: '9m', summary: 'Chifres (arma natural 1d6), Couro Rígido (+1 Defesa) e senso de direção subterrâneo.' },
+        { name: 'Qareen', mods: 'CAR +2, INT +1, SAB -1', size: 'Médio', speed: '9m', summary: 'Desejos (reduz custo de magia pedida por aliado) e Tatuagem Mística (magia de 1º círculo).' },
+        { name: 'Golem', mods: 'FOR +2, CON +1, CAR -1', size: 'Médio', speed: '6m', summary: 'Chassi Construto (imune a cansaço, doenças e venenos; recupera PV via energia elemental).' },
+        { name: 'Hynne', mods: 'DES +2, CAR +1, FOR -1', size: 'Pequeno', speed: '6m', summary: 'Pequeno e Sortudo (rerrolagem de 1 natural) e bônus com fundas e perícias sociais.' },
+        { name: 'Kliren', mods: 'INT +2, CAR +1, FOR -1', size: 'Médio', speed: '9m', summary: 'Engenhosidade (soma INT em testes de perícia por PM) e bônus em Ofício e Misticismo.' },
+        { name: 'Medusa', mods: 'DES +2, CAR +1, FOR -1', size: 'Médio', speed: '9m', summary: 'Olhar Atordoante, Natureza Venenosa (+5 contra veneno) e ataque natural com serpentes.' },
+        { name: 'Osteon', mods: 'CON +2, INT +1, CAR -1', size: 'Médio', speed: '9m', summary: 'Memória Póstuma (perícia ou poder de vida passada) e Armadura Óssea (redução de dano).' },
+        { name: 'Sereia/Tritão', mods: '+1 em três atributos distintos', size: 'Médio', speed: '9m / Natação 12m', summary: 'Canção dos Mares (magias de encantamento) e Anfíbio (respiração aquática).' },
+        { name: 'Sílfide', mods: 'CAR +2, DES +1, FOR -1', size: 'Minúsculo', speed: 'Voo 9m', summary: 'Asas de Borboleta, Espírito da Natureza e magias feéricas de 1º círculo.' },
+        { name: 'Suraggel (Aggelus)', mods: 'SAB +2, CAR +1', size: 'Médio', speed: '9m', summary: 'Herança Celestial: resistência a eletricidade/fogo e bônus em Diplomacia e Intuição.' },
+        { name: 'Suraggel (Sulfure)', mods: 'DES +2, INT +1', size: 'Médio', speed: '9m', summary: 'Herança Abissal: resistência a trevas/fogo e bônus em Enganação e Furtividade.' },
+        { name: 'Trog', mods: 'CON +2, FOR +1, INT -1', size: 'Médio', speed: '9m', summary: 'Mau Cheiro (enjoo em inimigos próximos), Mordida (1d6) e Couro Escamoso (+1 Defesa).' },
+      ];
+
+      const CLASSES_DATA = [
+        { name: 'Arcanista', pv1: 8, pvLvl: 2, pmLvl: 6, keyAttr: 'INT', skills: ['Misticismo', 'Vontade', 'Conhecimento', 'Iniciativa'], role: 'Conjurador arcano (Mago, Bruxo ou Feiticeiro) com amplo repertório de magias.' },
+        { name: 'Bárbaro', pv1: 24, pvLvl: 6, pmLvl: 3, keyAttr: 'FOR', skills: ['Fortitude', 'Luta', 'Atletismo', 'Intimidação'], role: 'Combatente implacável com Fúria, Instinto Selvagem e redução de dano.' },
+        { name: 'Bardo', pv1: 12, pvLvl: 3, pmLvl: 4, keyAttr: 'CAR', skills: ['Atuação', 'Reflexos', 'Diplomacia', 'Enganação'], role: 'Artista versátil que inspira aliados, domina perícias e lança magias.' },
+        { name: 'Bucaneiro', pv1: 16, pvLvl: 4, pmLvl: 3, keyAttr: 'DES', skills: ['Luta', 'Reflexos', 'Acrobacia', 'Intimidação'], role: 'Audaz e esgrimista ágil que soma Carisma na Defesa e acerta críticos devastadores.' },
+        { name: 'Caçador', pv1: 16, pvLvl: 4, pmLvl: 4, keyAttr: 'SAB', skills: ['Luta', 'Pontaria', 'Sobrevivência', 'Percepção'], role: 'Rastreador mortal que marca presas, combate com duas armas ou arco e domina ermos.' },
+        { name: 'Cavaleiro', pv1: 20, pvLvl: 5, pmLvl: 3, keyAttr: 'CAR', skills: ['Fortitude', 'Luta', 'Nobreza', 'Cavalgar'], role: 'Defensor blindado regido pelo Código de Honra, com Baluarte e investidas montadas.' },
+        { name: 'Clérigo', pv1: 16, pvLvl: 4, pmLvl: 5, keyAttr: 'SAB', skills: ['Religião', 'Vontade', 'Cura', 'Diplomacia'], role: 'Conjurador divino devoto que canaliza energia positiva/negativa e abençoa o grupo.' },
+        { name: 'Druida', pv1: 16, pvLvl: 4, pmLvl: 4, keyAttr: 'SAB', skills: ['Sobrevivência', 'Vontade', 'Adestramento', 'Cura'], role: 'Guardião da natureza com Forma Selvagem, companheiro animal e magias naturais.' },
+        { name: 'Guerreiro', pv1: 20, pvLvl: 5, pmLvl: 3, keyAttr: 'FOR', skills: ['Luta', 'Fortitude', 'Atletismo', 'Iniciativa'], role: 'Mestre das armas com Ataque Especial e manobras táticas precisas.' },
+        { name: 'Inventor', pv1: 12, pvLvl: 3, pmLvl: 4, keyAttr: 'INT', skills: ['Ofício (Engenhoqueiro)', 'Vontade', 'Investigação', 'Misticismo'], role: 'Gênio criador de engenhocas, poções alquímicas e armas superiores.' },
+        { name: 'Ladino', pv1: 12, pvLvl: 3, pmLvl: 4, keyAttr: 'DES', skills: ['Ladinagem', 'Reflexos', 'Furtividade', 'Percepção'], role: 'Especialista furtivo com Ataque Furtivo, Evasão e grande quantidade de perícias.' },
+        { name: 'Lutador', pv1: 20, pvLvl: 5, pmLvl: 3, keyAttr: 'FOR', skills: ['Fortitude', 'Luta', 'Acrobacia', 'Atletismo'], role: 'Artista marcial desarmado com Golpe Relâmpago, Casca Grossa e agarrões.' },
+        { name: 'Nobre', pv1: 16, pvLvl: 4, pmLvl: 4, keyAttr: 'CAR', skills: ['Diplomacia', 'Vontade', 'Nobreza', 'Intuição'], role: 'Estrategista aristocrata que comanda aliados com palavras e recursos financeiros.' },
+        { name: 'Paladino', pv1: 20, pvLvl: 5, pmLvl: 3, keyAttr: 'CAR', skills: ['Luta', 'Vontade', 'Cura', 'Religião'], role: 'Campeão sagrado com Golpe Divino, Aura de Coragem e Égide Sagrada.' },
+      ];
+
+      const ORIGINS_DATA = [
+        'Acólito', 'Amigo dos Animais', 'Amnésico', 'Aristocrata', 'Artesão', 'Artista',
+        'Assistente de Laboratório', 'Batedor', 'Capanga', 'Charlatão', 'Circense',
+        'Criminoso', 'Curandeiro', 'Eremita', 'Escravo', 'Estudioso', 'Fazendeiro',
+        'Forasteiro', 'Gladiador', 'Guarda', 'Herdeiro', 'Herói Camponês', 'Marujo', 'Mateiro',
+        'Membro de Guilda', 'Mercador', 'Minerador', 'Nômade', 'Pivete', 'Refugiado',
+        'Seguidor', 'Selvagem', 'Soldado', 'Taverneiro', 'Trabalhador'
+      ];
+
+      const DEITIES_DATA = [
+        'Sem Devoção', 'Devoto do Panteão',
+        'Aharadak (Tormenta)', 'Allihanna (Natureza)', 'Arsenal (Guerra)', 'Azgher (Sol)',
+        'Hyninn (Trapaça)', 'Kallyadranoch (Dragões)', 'Khalmyr (Justiça)', 'Lena (Vida)',
+        'Lin-Wu (Honra)', 'Marah (Paz)', 'Megalokk (Monstros)', 'Nimb (Caos & Sorte)',
+        'Oceano (Mares)', 'Sszzaas (Traição)', 'Tanna-Toh (Conhecimento)', 'Tenebra (Noite)',
+        'Thwor (Goblinoides)', 'Thyatis (Ressurreição)', 'Valkaria (Ambição)', 'Wynna (Magia)'
+      ];
+
+      // As 31 Perícias Oficiais de Tormenta 20
+      const SKILLS_T20 = [
+        { name: 'Acrobacia', attr: 'DES' },
+        { name: 'Adestramento', attr: 'CAR' },
+        { name: 'Atletismo', attr: 'FOR' },
+        { name: 'Atuação', attr: 'CAR' },
+        { name: 'Cavalgar', attr: 'DES' },
+        { name: 'Conhecimento', attr: 'INT' },
+        { name: 'Cura', attr: 'SAB' },
+        { name: 'Diplomacia', attr: 'CAR' },
+        { name: 'Enganação', attr: 'CAR' },
+        { name: 'Fortitude', attr: 'CON' },
+        { name: 'Furtividade', attr: 'DES' },
+        { name: 'Guerra', attr: 'INT' },
+        { name: 'Iniciativa', attr: 'DES' },
+        { name: 'Intimidação', attr: 'CAR' },
+        { name: 'Intuição', attr: 'SAB' },
+        { name: 'Investigação', attr: 'INT' },
+        { name: 'Jogatina', attr: 'CAR' },
+        { name: 'Ladinagem', attr: 'DES' },
+        { name: 'Luta', attr: 'FOR' },
+        { name: 'Misticismo', attr: 'INT' },
+        { name: 'Nobreza', attr: 'INT' },
+        { name: 'Ofício (Alquimia)', attr: 'INT' },
+        { name: 'Ofício (Armeiro)', attr: 'INT' },
+        { name: 'Ofício (Engenhoqueiro)', attr: 'INT' },
+        { name: 'Percepção', attr: 'SAB' },
+        { name: 'Pilotagem', attr: 'DES' },
+        { name: 'Pontaria', attr: 'DES' },
+        { name: 'Reflexos', attr: 'DES' },
+        { name: 'Religião', attr: 'SAB' },
+        { name: 'Sobrevivência', attr: 'SAB' },
+        { name: 'Vontade', attr: 'SAB' },
+      ];
+
+      // Tabela de custo da compra de 20 pontos (valores 8 a 18)
+      const POINT_BUY_COST = { 8: -2, 9: -1, 10: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 6, 16: 8, 17: 11, 18: 14 };
+
+      const XP_PROGRESS_TABLE = [
+        { lvl: 1, xp: 0, tier: 'Iniciante (1º–4º)', perk: 'Habilidades iniciais de raça, classe e origem' },
+        { lvl: 2, xp: 1000, tier: '1º Patamar (Iniciante)', perk: 'Primeiro poder de classe/geral' },
+        { lvl: 3, xp: 3000, tier: '1º Patamar (Iniciante)', perk: 'Mais poderes de classe' },
+        { lvl: 4, xp: 6000, tier: '1º Patamar (Iniciante)', perk: 'Consolidação inicial de poderes' },
+        { lvl: 5, xp: 10000, tier: 'Veterano (5º–10º)', perk: '2º círculo de magias (arcanista/clérigo)' },
+        { lvl: 6, xp: 15000, tier: '2º Patamar (Aventureiro)', perk: 'Novos poderes de patamar Aventureiro' },
+        { lvl: 7, xp: 21000, tier: '2º Patamar (Aventureiro)', perk: 'Bônus de treinamento sobe para +4' },
+        { lvl: 8, xp: 28000, tier: '2º Patamar (Aventureiro)', perk: 'Especialização de combate ou magia' },
+        { lvl: 9, xp: 36000, tier: '2º Patamar (Aventureiro)', perk: '3º círculo de magias (arcanista/clérigo)' },
+        { lvl: 10, xp: 45000, tier: '2º Patamar (Aventureiro)', perk: 'Ápice do patamar Aventureiro' },
+        { lvl: 11, xp: 55000, tier: 'Campeão (11º–16º)', perk: 'Início do patamar Campeão' },
+        { lvl: 12, xp: 66000, tier: '3º Patamar (Herói)', perk: 'Grandes feitos pelo Reinado' },
+        { lvl: 13, xp: 78000, tier: '3º Patamar (Herói)', perk: '4º círculo de magias (arcanista/clérigo)' },
+        { lvl: 14, xp: 91000, tier: '3º Patamar (Herói)', perk: 'Enfrentando ameaças planares' },
+        { lvl: 15, xp: 105000, tier: '3º Patamar (Herói)', perk: 'Bônus de treinamento sobe para +6' },
+        { lvl: 16, xp: 120000, tier: '3º Patamar (Herói)', perk: 'Ápice do patamar Herói' },
+        { lvl: 17, xp: 136000, tier: 'Lenda (17º–20º)', perk: '5º círculo de magias (arcanista/clérigo)' },
+        { lvl: 18, xp: 153000, tier: '4º Patamar (Lenda)', perk: 'Confrontos contra avatares e lordes' },
+        { lvl: 19, xp: 171000, tier: '4º Patamar (Lenda)', perk: 'Domínio supremo da classe' },
+        { lvl: 20, xp: 190000, tier: '4º Patamar (Lenda)', perk: 'Habilidade Suprema de 20º nível • Lenda de Arton' },
+      ];
+
+      const NIMB_FIRST_NAMES = [
+        'Tharion', 'Valen', 'Lyra', 'Kaelen', 'Nivianna', 'Durin', 'Vespera', 'Torin',
+        'Seraphina', 'Garrick', 'Ayla', 'Mordecai', 'Zara', 'Balthazar', 'Isolde', 'Ragnar'
+      ];
+      const NIMB_SURNAMES = [
+        'de Valkaria', 'Estrela-do-Sol', 'Forja-Pedra', 'Lâmina-Rubra', 'Passo-Leve',
+        'Vento-Cortante', 'Guarda-Ferro', 'Chama-Viva', 'Sombra-Sutil', 'Escudo-Fiel'
+      ];
+
+      // =========================================================================
+      // ESTADO GLOBAL DA APLICAÇÃO
+      // =========================================================================
+      let supabaseClient = null;
+      let supabaseRealtimeChannel = null;
+      let currentUser = null; // { id, username, email, role }
+      let activeMainTab = 'fichas';
+      let activeSheetSubtab = 'minhas';
+      let activeRefSubtab = 'mecanica';
+
+      let userSheets = [];
+      let editingSheet = null;
+      let userTables = [];
+      let pendingInvites = [];
+      let activeTableId = null;
+      let activeTableRolls = [];
+
+      // =========================================================================
+      // UTILITÁRIOS GERAIS
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const div = document.createElement('div');
+        const style =
+          type === 'error'
+            ? 'bg-red-950/95 border-red-500/60 text-red-100'
+            : type === 'success'
+            ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100'
+            : 'bg-arton-card/95 border-arton-gold/50 text-arton-goldLight';
+        div.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl animate-fade-slide ${style}`;
+        div.textContent = msg;
+        container.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => div.remove(), 260);
+        }, 3200);
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyText(text, label = 'Copiado!') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label, 'success');
+        } catch (e) {
+          showToast('Não foi possível copiar.', 'error');
+        }
+        ta.remove();
+      }
+
+      function generateId(prefix = 'id') {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
+          return (c === 'x' ? r : (r & 3) | 8).toString(16);
+        });
+      }
+
+      function generateArtonCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return `ARTON-${code}`;
+      }
+
+      function rollDie(sides) {
+        const n = Math.max(2, Math.floor(sides));
+        const limit = Math.floor(0x100000000 / n) * n; // rejeição: sem viés de módulo
+        const buf = new Uint32Array(1);
+        do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+        return (buf[0] % n) + 1;
+      }
+
+      function getMod(score) {
+        return Math.floor((Number(score || 10) - 10) / 2);
+      }
+
+      function fmtMod(mod) {
+        return mod >= 0 ? `+${mod}` : `${mod}`;
+      }
+
+      function getTrainingBonus(level) {
+        const lvl = Number(level) || 1;
+        if (lvl >= 15) return 6;
+        if (lvl >= 7) return 4;
+        return 2;
+      }
+
+      // =========================================================================
+      // GERENCIAMENTO DO CLIENTE SUPABASE + FALLBACK LOCALSTORAGE
+      // =========================================================================
+      function getSavedSupabaseCredentials() {
+        const url = (localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL || '').trim();
+        const key = (localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_ANON_KEY || '').trim();
+        return { url, key };
+      }
+
+      function initSupabaseClient() {
+        const { url, key } = getSavedSupabaseCredentials();
+        document.getElementById('sb-url-input').value = url;
+        document.getElementById('sb-key-input').value = key;
+
+        if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
+          try {
+            supabaseClient = window.supabase.createClient(url, key);
+            updateConnectionBadges(true);
+            return true;
+          } catch (err) {
+            console.error('Erro ao inicializar Supabase:', err);
+            supabaseClient = null;
+          }
+        }
+        supabaseClient = null;
+        updateConnectionBadges(false);
+        return false;
+      }
+
+      function updateConnectionBadges(isConnected) {
+        const authDot = document.getElementById('auth-sb-dot');
+        const authHint = document.getElementById('auth-connection-hint');
+        const headerBadge = document.getElementById('conn-status-badge');
+        const modalStatus = document.getElementById('modal-sb-status');
+
+        if (isConnected) {
+          authDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          authHint.textContent = 'Supabase Conectado: suas contas, fichas, mesas e rolagens serão salvas na nuvem.';
+          headerBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          headerBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Supabase Conectado';
+          if (modalStatus) modalStatus.textContent = 'Status: Conectado ao Supabase';
+        } else {
+          authDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          authHint.textContent = 'Modo Local ativo: suas contas, fichas e mesas ficam salvas no navegador até você conectar o Supabase.';
+          headerBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          headerBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Modo Local';
+          if (modalStatus) modalStatus.textContent = 'Status: Modo Local (localStorage)';
+        }
+      }
+
+      // Banco de dados local estruturado para modo offline/demonstração
+      function getLocalDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_DB);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          users: [],
+          characters: [],
+          tables: [],
+          table_members: [],
+          table_invites: [],
+          dice_rolls: [],
+        };
+      }
+
+      function saveLocalDB(db) {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_DB, JSON.stringify(db));
+      }
+
+      // =========================================================================
+      // AUTENTICAÇÃO (GATE DE ENTRADA)
+      // =========================================================================
+      async function handleSignUp(username, email, password, role) {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { username, default_role: role } },
+          });
+          if (error) {
+            showToast(`Erro no Supabase: ${error.message}`, 'error');
+            return;
+          }
+          if (data.user) {
+            // o perfil é criado pelo trigger handle_new_user (ver supabase/schema.sql)
+            if (!data.session) {
+              showToast('Conta criada! Verifique seu e-mail caso a confirmação esteja ativa no Supabase.', 'info');
+              return;
+            }
+            currentUser = { id: data.user.id, username, email, role };
+            await onUserAuthenticated();
+            showToast(`Bem-vindo a Arton, ${username}!`, 'success');
+          }
+          return;
+        }
+
+        // Modo Local
+        const db = getLocalDB();
+        if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+          showToast('Já existe uma conta cadastrada com este e-mail. Use a aba "Entrar".', 'error');
+          return;
+        }
+        const newUser = {
+          id: generateId('usr'),
+          username,
+          email,
+          password,
+          role,
+        };
+        db.users.push(newUser);
+        saveLocalDB(db);
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(newUser));
+        currentUser = { id: newUser.id, username: newUser.username, email: newUser.email, role: newUser.role };
+        await onUserAuthenticated();
+        showToast(`Conta criada com sucesso! Bem-vindo, ${username}.`, 'success');
+      }
+
+      async function handleLogin(email, password) {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            showToast(`Falha ao entrar: ${error.message}`, 'error');
+            return;
+          }
+          if (data.user) {
+            const { data: profile } = await supabaseClient
+              .from('profiles')
+              .select('*')
+              .eq('id', data.user.id)
+              .maybeSingle();
+
+            currentUser = {
+              id: data.user.id,
+              username: profile?.username || data.user.user_metadata?.username || email.split('@')[0],
+              email: data.user.email,
+              role: profile?.default_role || data.user.user_metadata?.default_role || 'Jogador',
+            };
+            await onUserAuthenticated();
+            showToast(`Sessão iniciada como ${currentUser.username}.`, 'success');
+          }
+          return;
+        }
+
+        // Modo Local
+        const db = getLocalDB();
+        const found = db.users.find(
+          (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+        );
+        if (!found) {
+          showToast('E-mail ou senha incorretos no Modo Local.', 'error');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(found));
+        currentUser = { id: found.id, username: found.username, email: found.email, role: found.role };
+        await onUserAuthenticated();
+        showToast(`Bem-vindo de volta, ${currentUser.username}!`, 'success');
+      }
+
+      async function handleLogout() {
+        if (supabaseClient) {
+          await supabaseClient.auth.signOut();
+        }
+        if (supabaseRealtimeChannel && supabaseClient) {
+          supabaseClient.removeChannel(supabaseRealtimeChannel);
+          supabaseRealtimeChannel = null;
+        }
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+        currentUser = null;
+        document.getElementById('app-authenticated-shell').classList.add('hidden');
+        document.getElementById('auth-gate-screen').classList.remove('hidden');
+        showToast('Você saiu da sua conta.', 'info');
+      }
+
+      async function checkExistingSession() {
+        if (supabaseClient) {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data?.session?.user) {
+            const u = data.session.user;
+            const { data: profile } = await supabaseClient
+              .from('profiles')
+              .select('*')
+              .eq('id', u.id)
+              .maybeSingle();
+            currentUser = {
+              id: u.id,
+              username: profile?.username || u.user_metadata?.username || u.email.split('@')[0],
+              email: u.email,
+              role: profile?.default_role || u.user_metadata?.default_role || 'Jogador',
+            };
+            await onUserAuthenticated();
+            return;
+          }
+        } else {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+            if (raw) {
+              const u = JSON.parse(raw);
+              if (u && u.id) {
+                currentUser = { id: u.id, username: u.username, email: u.email, role: u.role };
+                await onUserAuthenticated();
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+
+        // Permanece na tela de login/criação de conta
+        document.getElementById('auth-gate-screen').classList.remove('hidden');
+        document.getElementById('app-authenticated-shell').classList.add('hidden');
+      }
+
+      async function onUserAuthenticated() {
+        document.getElementById('auth-gate-screen').classList.add('hidden');
+        document.getElementById('app-authenticated-shell').classList.remove('hidden');
+        updateHeaderUserUI();
+
+        await loadAllUserData();
+
+        if (!editingSheet) {
+          editingSheet = userSheets[0] ? JSON.parse(JSON.stringify(userSheets[0])) : createNimbRandomSheet();
+        }
+        renderSheetsTab();
+        renderTablesTab();
+        renderActiveTableTab();
+        switchMainTab(activeMainTab);
+      }
+
+      function updateHeaderUserUI() {
+        if (!currentUser) return;
+        document.getElementById('user-display-name').textContent = currentUser.username;
+        document.getElementById('btn-toggle-user-role').textContent = currentUser.role;
+      }
+
+      // =========================================================================
+      // CAMADA DE DADOS (SUPABASE OU LOCALSTORAGE)
+      // =========================================================================
+      async function loadAllUserData() {
+        if (!currentUser) return;
+
+        if (supabaseClient) {
+          // 1. Fichas
+          const { data: chars } = await supabaseClient
+            .from('characters')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('updated_at', { ascending: false });
+
+          userSheets = (chars || []).map((row) => ({
+            id: row.id,
+            user_id: row.user_id,
+            name: row.name,
+            race: row.race,
+            class_name: row.class_name,
+            origin: row.origin,
+            deity: row.deity,
+            level: row.level,
+            ...(row.data || {}),
+          }));
+
+          // 2. Mesas em que participa
+          const { data: memberships } = await supabaseClient
+            .from('table_members')
+            .select('*, tables(*)')
+            .eq('user_id', currentUser.id);
+
+          userTables = (memberships || [])
+            .filter((m) => m.tables)
+            .map((m) => ({
+              ...m.tables,
+              my_role: m.role,
+              my_character_id: m.character_id,
+            }));
+
+          // 3. Convites pendentes por e-mail
+          const { data: invites } = await supabaseClient
+            .from('table_invites')
+            .select('*, tables(name, invite_code)')
+            .eq('invited_email', currentUser.email.toLowerCase())
+            .eq('status', 'pending');
+
+          pendingInvites = invites || [];
+        } else {
+          const db = getLocalDB();
+          userSheets = db.characters.filter((c) => c.user_id === currentUser.id);
+
+          const myMemberships = db.table_members.filter((m) => m.user_id === currentUser.id);
+          userTables = myMemberships
+            .map((m) => {
+              const t = db.tables.find((tb) => tb.id === m.table_id);
+              if (!t) return null;
+              return {
+                ...t,
+                my_role: m.role,
+                my_character_id: m.character_id,
+              };
+            })
+            .filter(Boolean);
+
+          pendingInvites = db.table_invites
+            .filter((inv) => inv.invited_email.toLowerCase() === currentUser.email.toLowerCase() && inv.status === 'pending')
+            .map((inv) => {
+              const t = db.tables.find((tb) => tb.id === inv.table_id);
+              return { ...inv, tables: t ? { name: t.name, invite_code: t.invite_code } : { name: 'Mesa de Arton', invite_code: '' } };
+            });
+        }
+
+        if (!activeTableId || !userTables.some((t) => t.id === activeTableId)) {
+          activeTableId = userTables[0] ? userTables[0].id : null;
+        }
+        await loadActiveTableRolls();
+      }
+
+      async function saveCharacterToStore(sheet) {
+        if (!currentUser) return;
+        sheet.user_id = currentUser.id;
+        if (!sheet.id) sheet.id = generateId('chr');
+
+        const { id, user_id, name, race, class_name, origin, deity, level, ...restData } = sheet;
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('characters').upsert({
+            id,
+            user_id,
+            name,
+            race,
+            class_name,
+            origin,
+            deity,
+            level,
+            data: restData,
+            updated_at: new Date().toISOString(),
+          });
+          if (error) {
+            showToast(`Erro ao salvar ficha no Supabase: ${error.message}`, 'error');
+            return;
+          }
+        } else {
+          const db = getLocalDB();
+          const idx = db.characters.findIndex((c) => c.id === id);
+          if (idx >= 0) db.characters[idx] = { ...sheet };
+          else db.characters.unshift({ ...sheet });
+          saveLocalDB(db);
+        }
+
+        await loadAllUserData();
+        renderSheetsTab();
+        renderTablesTab();
+        renderActiveTableTab();
+      }
+
+      async function deleteCharacterFromStore(charId) {
+        if (supabaseClient) {
+          await supabaseClient.from('characters').delete().eq('id', charId);
+        } else {
+          const db = getLocalDB();
+          db.characters = db.characters.filter((c) => c.id !== charId);
+          db.table_members.forEach((m) => {
+            if (m.character_id === charId) m.character_id = null;
+          });
+          saveLocalDB(db);
+        }
+        if (editingSheet && editingSheet.id === charId) {
+          editingSheet = createNimbRandomSheet();
+        }
+        await loadAllUserData();
+        renderSheetsTab();
+        renderTablesTab();
+        renderActiveTableTab();
+      }
+
+      async function createTableInStore(name, description) {
+        if (!currentUser) return;
+        const newTable = {
+          id: generateId('tbl'),
+          gm_id: currentUser.id,
+          name,
+          description: description || 'Crônicas e aventuras no Reinado de Arton.',
+          invite_code: generateArtonCode(),
+          current_scene: 'Prólogo — Encontro em Arton',
+          allow_player_rolls: false,
+          session_notes: 'Notas iniciais da sessão...',
+        };
+
+        const defaultSheetId = userSheets[0] ? userSheets[0].id : null;
+
+        if (supabaseClient) {
+          const { data: created, error } = await supabaseClient.rpc('create_table', {
+            p_name: name, p_description: newTable.description, p_character: defaultSheetId,
+          });
+          if (error) {
+            showToast(`Erro ao criar mesa: ${error.message}`, 'error');
+            return;
+          }
+          Object.assign(newTable, created);
+        } else {
+          const db = getLocalDB();
+          db.tables.unshift(newTable);
+          db.table_members.push({
+            id: generateId('mem'),
+            table_id: newTable.id,
+            user_id: currentUser.id,
+            character_id: defaultSheetId,
+            role: 'Mestre',
+          });
+          saveLocalDB(db);
+        }
+
+        activeTableId = newTable.id;
+        await loadAllUserData();
+        renderTablesTab();
+        renderActiveTableTab();
+        showToast(`Mesa "${name}" criada! Código: ${newTable.invite_code}`, 'success');
+      }
+
+      async function joinTableByCode(code) {
+        const cleanCode = code.trim().toUpperCase();
+        if (!cleanCode || !currentUser) return;
+
+        if (supabaseClient) {
+          const { data: tbl, error } = await supabaseClient.rpc('join_table_by_code', { p_code: cleanCode });
+          if (error || !tbl) {
+            showToast(`Código "${cleanCode}" não encontrado.`, 'error');
+            return;
+          }
+
+          activeTableId = tbl.id;
+          await loadAllUserData();
+          renderTablesTab();
+          renderActiveTableTab();
+          switchMainTab('mesa-ativa');
+          showToast(`Você entrou na mesa "${tbl.name}"!`, 'success');
+          return;
+        }
+
+        const db = getLocalDB();
+        const tbl = db.tables.find((t) => t.invite_code.toUpperCase() === cleanCode);
+        if (!tbl) {
+          showToast(`Código "${cleanCode}" não encontrado.`, 'error');
+          return;
+        }
+        const exists = db.table_members.find((m) => m.table_id === tbl.id && m.user_id === currentUser.id);
+        if (!exists) {
+          db.table_members.push({
+            id: generateId('mem'),
+            table_id: tbl.id,
+            user_id: currentUser.id,
+            character_id: userSheets[0] ? userSheets[0].id : null,
+            role: tbl.gm_id === currentUser.id ? 'Mestre' : 'Jogador',
+          });
+          saveLocalDB(db);
+        }
+        activeTableId = tbl.id;
+        await loadAllUserData();
+        renderTablesTab();
+        renderActiveTableTab();
+        switchMainTab('mesa-ativa');
+        showToast(`Entrou na mesa "${tbl.name}"!`, 'success');
+      }
+
+      async function linkCharacterToTable(tableId, characterId) {
+        if (!currentUser || !tableId) return;
+        if (supabaseClient) {
+          await supabaseClient.rpc('link_character', { p_table: tableId, p_character: characterId || null });
+        } else {
+          const db = getLocalDB();
+          const mem = db.table_members.find((m) => m.table_id === tableId && m.user_id === currentUser.id);
+          if (mem) {
+            mem.character_id = characterId || null;
+            saveLocalDB(db);
+          }
+        }
+        await loadAllUserData();
+        renderTablesTab();
+        renderActiveTableTab();
+      }
+
+      async function sendTableInvite(tableId, email) {
+        const cleanEmail = email.trim().toLowerCase();
+        if (!cleanEmail || !tableId) return;
+        if (supabaseClient) {
+          await supabaseClient.from('table_invites').insert({
+            table_id: tableId,
+            invited_email: cleanEmail,
+            status: 'pending',
+          });
+        } else {
+          const db = getLocalDB();
+          db.table_invites.push({
+            id: generateId('inv'),
+            table_id: tableId,
+            invited_email: cleanEmail,
+            status: 'pending',
+          });
+          saveLocalDB(db);
+        }
+        showToast(`Convite enviado para ${cleanEmail}!`, 'success');
+      }
+
+      async function acceptInvite(invite) {
+        if (!currentUser) return;
+        if (supabaseClient) {
+          const { error: accErr } = await supabaseClient.rpc('accept_invite', { p_invite: invite.id });
+          if (accErr) {
+            showToast(`Erro ao aceitar convite: ${accErr.message}`, 'error');
+            return;
+          }
+        } else {
+          const db = getLocalDB();
+          const foundInv = db.table_invites.find((i) => i.id === invite.id);
+          if (foundInv) foundInv.status = 'accepted';
+          if (!db.table_members.some((m) => m.table_id === invite.table_id && m.user_id === currentUser.id)) {
+            db.table_members.push({
+              id: generateId('mem'),
+              table_id: invite.table_id,
+              user_id: currentUser.id,
+              character_id: userSheets[0] ? userSheets[0].id : null,
+              role: 'Jogador',
+            });
+          }
+          saveLocalDB(db);
+        }
+        activeTableId = invite.table_id;
+        await loadAllUserData();
+        renderTablesTab();
+        renderActiveTableTab();
+        switchMainTab('mesa-ativa');
+        showToast('Convite aceito! Você entrou na mesa.', 'success');
+      }
+
+      async function updateTableFields(tableId, patch) {
+        if (!tableId) return;
+        if (supabaseClient) {
+          await supabaseClient.from('tables').update(patch).eq('id', tableId);
+        } else {
+          const db = getLocalDB();
+          const tbl = db.tables.find((t) => t.id === tableId);
+          if (tbl) Object.assign(tbl, patch);
+          saveLocalDB(db);
+        }
+        await loadAllUserData();
+        renderActiveTableTab();
+      }
+
+      async function loadActiveTableRolls() {
+        if (!activeTableId) {
+          activeTableRolls = [];
+          return;
+        }
+        if (supabaseClient) {
+          const { data } = await supabaseClient
+            .from('dice_rolls')
+            .select('*')
+            .eq('table_id', activeTableId)
+            .order('created_at', { ascending: false })
+            .limit(60);
+          activeTableRolls = data || [];
+          subscribeRealtimeRolls(activeTableId);
+        } else {
+          const db = getLocalDB();
+          activeTableRolls = db.dice_rolls
+            .filter((r) => r.table_id === activeTableId)
+            .slice(0, 60);
+        }
+      }
+
+      function subscribeRealtimeRolls(tableId) {
+        if (!supabaseClient) return;
+        if (supabaseRealtimeChannel) {
+          supabaseClient.removeChannel(supabaseRealtimeChannel);
+        }
+        supabaseRealtimeChannel = supabaseClient
+          .channel(`rolls-${tableId}`)
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'dice_rolls', filter: `table_id=eq.${tableId}` },
+            (payload) => {
+              if (payload.new && !activeTableRolls.some((r) => r.id === payload.new.id)) {
+                activeTableRolls.unshift(payload.new);
+                renderActiveTableRolls();
+              }
+            }
+          )
+          .subscribe();
+      }
+
+      // =========================================================================
+      // GERADOR ESTILO "FICHAS DE NIMB" & CÁLCULO DE REGRAS T20
+      // =========================================================================
+      function calculateSheetDerived(sheet) {
+        const raceObj = RACES_DATA.find((r) => r.name === sheet.race) || RACES_DATA[0];
+        const classObj = CLASSES_DATA.find((c) => c.name === sheet.class_name) || CLASSES_DATA[0];
+        const lvl = Math.max(1, Math.min(20, Number(sheet.level) || 1));
+
+        const attrs = sheet.attrs || { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 };
+        const conMod = getMod(attrs.CON);
+        const desMod = getMod(attrs.DES);
+        const keyMod = getMod(attrs[classObj.keyAttr]);
+
+        // Anão ganha +3 PV no 1º nível e +1 PV por nível
+        const dwarfBonus = sheet.race === 'Anão' ? 3 + (lvl - 1) : 0;
+        // Elfo ganha +1 PM por nível
+        const elfBonus = sheet.race === 'Elfo' ? lvl : 0;
+
+        const pvMax = Math.max(1, classObj.pv1 + conMod) + (lvl - 1) * Math.max(1, classObj.pvLvl + conMod) + dwarfBonus;
+        const casterKey = { Arcanista: 'INT', Bardo: 'CAR', 'Clérigo': 'SAB', Druida: 'SAB', Paladino: 'CAR' }[classObj.name];
+        const pmMax = classObj.pmLvl * lvl + (casterKey ? Math.max(0, getMod(attrs[casterKey])) : 0) + elfBonus;
+
+        const armor = Number(sheet.armor_bonus || 0);
+        const shield = Number(sheet.shield_bonus || 0);
+        const otherDef = Number(sheet.other_def || 0);
+        const defense = 10 + desMod + armor + shield + otherDef;
+
+        return {
+          raceObj,
+          classObj,
+          lvl,
+          pvMax,
+          pmMax,
+          defense,
+          halfLevel: Math.floor(lvl / 2),
+          trainBonus: getTrainingBonus(lvl),
+        };
+      }
+
+      function createNimbRandomSheet() {
+        const raceObj = RACES_DATA[Math.floor(Math.random() * RACES_DATA.length)];
+        const classObj = CLASSES_DATA[Math.floor(Math.random() * CLASSES_DATA.length)];
+        const origin = ORIGINS_DATA[Math.floor(Math.random() * ORIGINS_DATA.length)];
+        const deity = DEITIES_DATA[Math.floor(Math.random() * DEITIES_DATA.length)];
+        const first = NIMB_FIRST_NAMES[Math.floor(Math.random() * NIMB_FIRST_NAMES.length)];
+        const last = NIMB_SURNAMES[Math.floor(Math.random() * NIMB_SURNAMES.length)];
+
+        // Distribuição inteligente de 20 pontos priorizando atributo-chave e CON/DES
+        const attrs = { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 };
+        const allKeys = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+        const dumpKey = allKeys.find((k) => k !== classObj.keyAttr && k !== 'CON') || 'CAR';
+        attrs[dumpKey] = 8; // ganha +1 ponto (total 21)
+
+        // Prioriza atributo-chave (16 = 9 pts), secundário (14 = 4 pts), CON (14 = 4 pts) e outro (13 = 3 pts) => 20 pts
+        attrs[classObj.keyAttr] = 16;
+        const secondaryPool = allKeys.filter((k) => k !== classObj.keyAttr && k !== dumpKey);
+        const sec1 = secondaryPool[0] || 'CON';
+        const sec2 = secondaryPool[1] || 'DES';
+        const sec3 = secondaryPool[2] || 'SAB';
+        attrs[sec1] = 14;
+        attrs[sec2] = 14;
+        attrs[sec3] = 13;
+
+        // Perícias treinadas iniciais baseadas na classe + bônus de INT/Humano
+        const trained = {};
+        classObj.skills.forEach((sk) => {
+          trained[sk] = true;
+        });
+        const extraCount = Math.max(0, getMod(attrs.INT)) + (raceObj.name === 'Humano' ? 2 : 0);
+        const shuffledSkills = [...SKILLS_T20].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < extraCount && i < shuffledSkills.length; i++) {
+          trained[shuffledSkills[i].name] = true;
+        }
+
+        const sheet = {
+          id: generateId('chr'),
+          user_id: currentUser ? currentUser.id : 'local',
+          name: `${first} ${last}`,
+          race: raceObj.name,
+          class_name: classObj.name,
+          origin,
+          deity,
+          level: 1,
+          attrs,
+          trained_skills: trained,
+          armor_bonus: ['Guerreiro', 'Paladino', 'Cavaleiro', 'Clérigo'].includes(classObj.name) ? 3 : 1,
+          shield_bonus: ['Paladino', 'Cavaleiro', 'Clérigo'].includes(classObj.name) ? 2 : 0,
+          other_def: 0,
+          abilities: `• Raça (${raceObj.name}): ${raceObj.summary}\n• Classe (${classObj.name}): ${classObj.role}\n• Origem (${origin}): Benefício de origem em Arton.`,
+          equipment: 'Mochila de aventureiro, saco de dormir, rações de viagem (3 dias), arma simples/marcial inicial, 20 T$.',
+          notes: `Personagem forjado automaticamente pelo Gerador Estilo Nimb.`,
+        };
+
+        const derived = calculateSheetDerived(sheet);
+        sheet.pv_current = derived.pvMax;
+        sheet.pm_current = derived.pmMax;
+        return sheet;
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO: ABA 1 — FICHAS (ESTILO NIMB)
+      // =========================================================================
+      function initSheetEditorSelects() {
+        document.getElementById('f-race').innerHTML = RACES_DATA.map((r) => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`).join('');
+        document.getElementById('f-class').innerHTML = CLASSES_DATA.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        document.getElementById('f-origin').innerHTML = ORIGINS_DATA.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+        document.getElementById('f-deity').innerHTML = DEITIES_DATA.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      }
+
+      function switchSheetSubtab(subtab) {
+        activeSheetSubtab = subtab;
+        const btnList = document.getElementById('subtab-minhas-fichas');
+        const btnEdit = document.getElementById('subtab-editor-ficha');
+        const viewList = document.getElementById('view-minhas-fichas');
+        const viewEdit = document.getElementById('view-editor-ficha');
+
+        if (subtab === 'minhas') {
+          btnList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-arton-ruby text-white transition cursor-pointer';
+          btnEdit.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-arton-elevated hover:bg-arton-surface text-slate-200 border border-arton-border transition cursor-pointer';
+          viewList.classList.remove('hidden');
+          viewEdit.classList.add('hidden');
+        } else {
+          btnEdit.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-arton-ruby text-white transition cursor-pointer';
+          btnList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-arton-elevated hover:bg-arton-surface text-slate-200 border border-arton-border transition cursor-pointer';
+          viewEdit.classList.remove('hidden');
+          viewList.classList.add('hidden');
+        }
+      }
+
+      function renderSheetsTab() {
+        document.getElementById('count-my-sheets').textContent = userSheets.length;
+        const grid = document.getElementById('sheets-cards-grid');
+        grid.innerHTML = '';
+
+        if (userSheets.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-arton-card border border-dashed border-arton-border rounded-2xl p-8 text-center space-y-3">
+              <p class="text-sm text-slate-300">Você ainda não possui fichas salvas em Arton.</p>
+              <button id="btn-empty-nimb" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-arton-gold to-arton-goldDark text-arton-bg font-bold text-xs sm:text-sm cursor-pointer">
+                🎲 Gerar Primeira Ficha Aleatória (Nimb)
+              </button>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('btn-empty-nimb');
+          if (emptyBtn) {
+            emptyBtn.addEventListener('click', async () => {
+              editingSheet = createNimbRandomSheet();
+              await saveCharacterToStore(editingSheet);
+              switchSheetSubtab('editor');
+              renderSheetEditor();
+              showToast(`Herói "${editingSheet.name}" gerado e salvo!`, 'success');
+            });
+          }
+        } else {
+          userSheets.forEach((sh) => {
+            const d = calculateSheetDerived(sh);
+            const card = document.createElement('div');
+            card.className = 'bg-arton-card nimb-border rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4';
+            card.innerHTML = `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40">
+                    Nível ${d.lvl}
+                  </span>
+                  <span class="text-xs text-slate-400">${escapeHtml(sh.deity || 'Sem Devoção')}</span>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">${escapeHtml(sh.name)}</h3>
+                <p class="text-xs text-arton-goldLight font-medium">
+                  ${escapeHtml(sh.race)} • ${escapeHtml(sh.class_name)} (${escapeHtml(sh.origin)})
+                </p>
+                <div class="grid grid-cols-3 gap-2 pt-2 text-center font-mono">
+                  <div class="bg-arton-surface border border-arton-border rounded-xl p-2">
+                    <div class="text-[10px] text-slate-400">PV</div>
+                    <div class="text-sm font-bold text-red-400">${sh.pv_current ?? d.pvMax}/${d.pvMax}</div>
+                  </div>
+                  <div class="bg-arton-surface border border-arton-border rounded-xl p-2">
+                    <div class="text-[10px] text-slate-400">PM</div>
+                    <div class="text-sm font-bold text-sky-400">${sh.pm_current ?? d.pmMax}/${d.pmMax}</div>
+                  </div>
+                  <div class="bg-arton-surface border border-arton-border rounded-xl p-2">
+                    <div class="text-[10px] text-slate-400">DEFESA</div>
+                    <div class="text-sm font-bold text-arton-goldLight">${d.defense}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-arton-border/70">
+                <button type="button" data-open-sheet="${sh.id}" class="open-sheet-btn py-2 px-3 rounded-xl bg-arton-ruby hover:brightness-110 text-white text-xs font-bold cursor-pointer">
+                  Abrir / Jogar
+                </button>
+                <button type="button" data-link-sheet="${sh.id}" class="link-sheet-btn py-2 px-3 rounded-xl bg-arton-elevated hover:bg-arton-sapphire text-slate-200 hover:text-white border border-arton-border text-xs font-semibold cursor-pointer">
+                  Usar na Mesa
+                </button>
+                <button type="button" data-del-sheet="${sh.id}" class="del-sheet-btn col-span-2 py-1.5 px-3 rounded-xl bg-arton-surface hover:bg-red-950/60 text-slate-400 hover:text-red-300 border border-arton-border text-[11px] font-semibold cursor-pointer">
+                  Excluir Ficha
+                </button>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+
+          grid.querySelectorAll('.open-sheet-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const found = userSheets.find((s) => s.id === btn.dataset.openSheet);
+              if (found) {
+                editingSheet = JSON.parse(JSON.stringify(found));
+                switchSheetSubtab('editor');
+                renderSheetEditor();
+              }
+            });
+          });
+
+          grid.querySelectorAll('.link-sheet-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              if (!activeTableId) {
+                showToast('Crie ou entre em uma mesa primeiro na aba "Mesas & Convites".', 'error');
+                return;
+              }
+              await linkCharacterToTable(activeTableId, btn.dataset.linkSheet);
+              showToast('Ficha vinculada à Mesa Ativa!', 'success');
+            });
+          });
+
+          grid.querySelectorAll('.del-sheet-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              await deleteCharacterFromStore(btn.dataset.delSheet);
+              showToast('Ficha removida.', 'info');
+            });
+          });
+        }
+
+        renderSheetEditor();
+      }
+
+      function renderSheetEditor() {
+        if (!editingSheet) editingSheet = createNimbRandomSheet();
+        const sh = editingSheet;
+        const d = calculateSheetDerived(sh);
+
+        document.getElementById('f-name').value = sh.name || '';
+        document.getElementById('f-level').value = d.lvl;
+        document.getElementById('f-race').value = sh.race;
+        document.getElementById('f-class').value = sh.class_name;
+        document.getElementById('f-origin').value = sh.origin;
+        document.getElementById('f-deity').value = sh.deity || 'Sem Devoção';
+
+        document.getElementById('f-race-summary').textContent = `Raça (${d.raceObj.name}): ${d.raceObj.mods} — ${d.raceObj.summary}`;
+        document.getElementById('f-class-summary').textContent = `Classe (${d.classObj.name} • Chave ${d.classObj.keyAttr}): ${d.classObj.role}`;
+
+        // Caixas de Atributos e Cálculo da Compra de 20 Pontos
+        const attrBoxContainer = document.getElementById('f-attributes-boxes');
+        attrBoxContainer.innerHTML = '';
+        let spentPoints = 0;
+
+        ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].forEach((key) => {
+          const val = Number(sh.attrs[key] ?? 10);
+          const mod = getMod(val);
+          if (POINT_BUY_COST[val] !== undefined) {
+            spentPoints += POINT_BUY_COST[val];
+          }
+
+          const card = document.createElement('div');
+          card.className = 'bg-arton-surface border border-arton-border rounded-xl p-3 text-center space-y-1.5';
+          card.innerHTML = `
+            <div class="text-xs font-bold tracking-wider text-arton-gold">${key}</div>
+            <input
+              type="number"
+              min="1"
+              max="30"
+              data-attr="${key}"
+              value="${val}"
+              class="sheet-attr-field w-full text-center font-mono text-base font-bold bg-arton-card border border-arton-border rounded-lg py-1.5 text-white focus:outline-none focus:border-arton-gold"
+            />
+            <div class="font-mono text-xs font-bold ${mod >= 0 ? 'text-emerald-300' : 'text-red-400'}">
+              Mod ${fmtMod(mod)}
+            </div>
+          `;
+          attrBoxContainer.appendChild(card);
+        });
+
+        const pbBadge = document.getElementById('point-buy-counter');
+        pbBadge.textContent = `Compra de Pontos: ${spentPoints} / 20`;
+        pbBadge.className = `px-3 py-1.5 rounded-xl border font-mono text-xs font-bold ${
+          spentPoints <= 20
+            ? 'bg-arton-surface border-arton-border text-arton-goldLight'
+            : 'bg-red-950/60 border-red-500/40 text-red-300'
+        }`;
+
+        attrBoxContainer.querySelectorAll('.sheet-attr-field').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const k = inp.dataset.attr;
+            sh.attrs[k] = Math.max(1, Math.min(30, Number(inp.value) || 10));
+            const nd = calculateSheetDerived(sh);
+            sh.pv_current = Math.min(sh.pv_current ?? nd.pvMax, nd.pvMax);
+            sh.pm_current = Math.min(sh.pm_current ?? nd.pmMax, nd.pmMax);
+            renderSheetEditor();
+          });
+        });
+
+        // PV, PM, Defesa e Deslocamento
+        if (sh.pv_current === undefined) sh.pv_current = d.pvMax;
+        if (sh.pm_current === undefined) sh.pm_current = d.pmMax;
+
+        document.getElementById('f-pv-current').textContent = sh.pv_current;
+        document.getElementById('f-pv-max').textContent = d.pvMax;
+        document.getElementById('f-pv-formula').textContent = `${d.classObj.pv1}+${d.classObj.pvLvl}/nív`;
+
+        document.getElementById('f-pm-current').textContent = sh.pm_current;
+        document.getElementById('f-pm-max').textContent = d.pmMax;
+        document.getElementById('f-pm-formula').textContent = `${d.classObj.pmLvl}/nív`;
+
+        document.getElementById('f-armor-bonus').value = sh.armor_bonus || 0;
+        document.getElementById('f-shield-bonus').value = sh.shield_bonus || 0;
+        document.getElementById('f-other-def').value = sh.other_def || 0;
+        document.getElementById('f-defense-total').textContent = d.defense;
+        document.getElementById('f-size-speed').textContent = `${d.raceObj.size} • ${d.raceObj.speed}`;
+
+        document.getElementById('f-abilities').value = sh.abilities || '';
+        document.getElementById('f-equipment').value = sh.equipment || '';
+        document.getElementById('f-notes').value = sh.notes || '';
+
+        // As 31 Perícias
+        document.getElementById('f-train-bonus-pill').textContent = `Treino (Nív ${d.lvl}): +${d.trainBonus}`;
+        const tbody = document.getElementById('f-skills-tbody');
+        tbody.innerHTML = '';
+
+        SKILLS_T20.forEach((sk) => {
+          const isTrained = Boolean(sh.trained_skills && sh.trained_skills[sk.name]);
+          const attrMod = getMod(sh.attrs[sk.attr] ?? 10);
+          const totalBonus = d.halfLevel + attrMod + (isTrained ? d.trainBonus : 0);
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-arton-surface/60 transition';
+          tr.innerHTML = `
+            <td class="py-2 pr-2">
+              <input type="checkbox" data-skill-train="${escapeHtml(sk.name)}" ${isTrained ? 'checked' : ''} class="skill-train-chk accent-arton-ruby w-4 h-4 cursor-pointer" />
+            </td>
+            <td class="py-2 px-2 font-medium ${isTrained ? 'text-white font-semibold' : 'text-slate-300'}">
+              ${escapeHtml(sk.name)}
+            </td>
+            <td class="py-2 px-2 font-mono text-[11px] text-slate-400">${sk.attr} (${fmtMod(attrMod)})</td>
+            <td class="py-2 px-2 text-right font-mono font-bold ${totalBonus >= 0 ? 'text-emerald-300' : 'text-red-400'}">
+              ${fmtMod(totalBonus)}
+            </td>
+            <td class="py-2 pl-2 text-right">
+              <button
+                type="button"
+                data-roll-skill="${escapeHtml(sk.name)}"
+                data-roll-bonus="${totalBonus}"
+                class="skill-roll-btn px-2.5 py-1 rounded-lg bg-arton-elevated hover:bg-arton-ruby text-arton-goldLight hover:text-white border border-arton-border text-[11px] font-mono font-bold cursor-pointer"
+              >
+                🎲 1d20${fmtMod(totalBonus)}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.skill-train-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            if (!sh.trained_skills) sh.trained_skills = {};
+            sh.trained_skills[chk.dataset.skillTrain] = chk.checked;
+            renderSheetEditor();
+          });
+        });
+
+        tbody.querySelectorAll('.skill-roll-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const skName = btn.dataset.rollSkill;
+            const bonus = Number(btn.dataset.rollBonus);
+            const raw = rollDie(20);
+            const total = raw + bonus;
+            showToast(`${sh.name} — ${skName}: 1d20 (${raw}) ${fmtMod(bonus)} = ${total}`, 'success');
+            if (activeTableId) {
+              await recordTableRoll({
+                count: 1,
+                sides: 20,
+                modifier: bonus,
+                dropLowest: 0,
+                dc: null,
+                description: `${sh.name} • Teste de ${skName}`,
+                isSecret: false,
+              });
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO: ABA 2 — MESAS & CONVITES
+      // =========================================================================
+      function renderTablesTab() {
+        // Convites Pendentes
+        const invList = document.getElementById('pending-invites-list');
+        if (pendingInvites.length === 0) {
+          invList.innerHTML = `<p class="text-xs text-slate-500">Nenhum convite pendente para ${escapeHtml(currentUser?.email || '')}.</p>`;
+        } else {
+          invList.innerHTML = '';
+          pendingInvites.forEach((inv) => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-arton-surface border border-arton-gold/30';
+            div.innerHTML = `
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(inv.tables?.name || 'Mesa de Arton')}</div>
+                <div class="text-[11px] font-mono text-arton-gold">${escapeHtml(inv.tables?.invite_code || '')}</div>
+              </div>
+              <button type="button" class="accept-inv-btn px-3 py-1.5 rounded-lg bg-arton-emerald text-white text-xs font-bold cursor-pointer">
+                Aceitar
+              </button>
+            `;
+            div.querySelector('.accept-inv-btn').addEventListener('click', () => acceptInvite(inv));
+            invList.appendChild(div);
+          });
+        }
+
+        // Lista de Mesas do Usuário
+        const listEl = document.getElementById('my-tables-list');
+        listEl.innerHTML = '';
+
+        if (userTables.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-arton-card border border-dashed border-arton-border rounded-2xl p-8 text-center text-sm text-slate-400">
+              Você ainda não participa de nenhuma mesa. Crie uma mesa ao lado ou entre usando um código <span class="font-mono text-arton-gold">ARTON-XXXX</span>.
+            </div>
+          `;
+          return;
+        }
+
+        userTables.forEach((tbl) => {
+          const isCurrent = tbl.id === activeTableId;
+          const sheetOptions = [
+            `<option value="">Sem ficha vinculada</option>`,
+            ...userSheets.map(
+              (s) =>
+                `<option value="${s.id}" ${tbl.my_character_id === s.id ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(s.class_name)} Nív ${s.level})</option>`
+            ),
+          ].join('');
+
+          const card = document.createElement('div');
+          card.className = `bg-arton-card rounded-2xl p-5 border transition space-y-4 ${
+            isCurrent ? 'border-arton-gold/60 shadow-lg' : 'border-arton-border'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-arton-surface text-arton-goldLight border border-arton-border">
+                    ${escapeHtml(tbl.invite_code)}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                    tbl.gm_id === currentUser.id
+                      ? 'bg-arton-ruby/20 text-arton-rubyLight border border-arton-ruby/40'
+                      : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                  }">
+                    ${tbl.gm_id === currentUser.id ? 'Mestre' : 'Jogador'}
+                  </span>
+                </div>
+                <h4 class="font-display text-lg font-bold text-white">${escapeHtml(tbl.name)}</h4>
+                <p class="text-xs sm:text-sm text-slate-300">${escapeHtml(tbl.description || '')}</p>
+              </div>
+
+              <div class="flex gap-2">
+                <button type="button" data-copy-tbl-code="${tbl.invite_code}" class="copy-tbl-code px-3 py-2 rounded-xl bg-arton-surface hover:bg-arton-elevated border border-arton-border text-xs font-semibold text-slate-200 cursor-pointer">
+                  Copiar Código
+                </button>
+                <button type="button" data-enter-tbl="${tbl.id}" class="enter-tbl-btn px-4 py-2 rounded-xl bg-arton-ruby hover:brightness-110 text-white text-xs font-bold cursor-pointer">
+                  Abrir Mesa Ativa
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-arton-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-400">Ficha vinculada nesta mesa:</label>
+              <select data-select-tbl-sheet="${tbl.id}" class="tbl-sheet-select px-3 py-1.5 rounded-xl bg-arton-surface border border-arton-border text-xs text-white">
+                ${sheetOptions}
+              </select>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+
+        listEl.querySelectorAll('.copy-tbl-code').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copyTblCode, `Código ${btn.dataset.copyTblCode} copiado!`));
+        });
+
+        listEl.querySelectorAll('.enter-tbl-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            activeTableId = btn.dataset.enterTbl;
+            await loadActiveTableRolls();
+            renderTablesTab();
+            renderActiveTableTab();
+            switchMainTab('mesa-ativa');
+          });
+        });
+
+        listEl.querySelectorAll('.tbl-sheet-select').forEach((sel) => {
+          sel.addEventListener('change', async () => {
+            await linkCharacterToTable(sel.dataset.selectTblSheet, sel.value);
+            showToast('Ficha vinculada à mesa atualizada!', 'success');
+          });
+        });
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO: ABA 3 — MESA ATIVA & ROLAGEM DE DADOS DO MESTRE
+      // =========================================================================
+      async function renderActiveTableTab() {
+        const tbl = userTables.find((t) => t.id === activeTableId) || userTables[0];
+        const navTag = document.getElementById('nav-mesa-ativa-tag');
+
+        if (!tbl) {
+          navTag.classList.add('hidden');
+          document.getElementById('at-title').textContent = 'Nenhuma Mesa Selecionada';
+          document.getElementById('at-code-badge').textContent = 'SEM MESA';
+          document.getElementById('at-participants-list').innerHTML =
+            '<p class="text-xs text-slate-400">Crie ou entre em uma mesa na aba "Mesas &amp; Convites".</p>';
+          document.getElementById('at-rolls-list').innerHTML = '';
+          return;
+        }
+
+        activeTableId = tbl.id;
+        navTag.textContent = tbl.name;
+        navTag.classList.remove('hidden');
+
+        const isGm = tbl.gm_id === currentUser.id;
+        const canRoll = isGm || Boolean(tbl.allow_player_rolls);
+
+        document.getElementById('at-code-badge').textContent = tbl.invite_code;
+        document.getElementById('at-role-badge').textContent = isGm ? 'Mestre da Mesa' : 'Jogador na Mesa';
+        document.getElementById('at-title').textContent = tbl.name;
+        document.getElementById('at-scene-input').value = tbl.current_scene || '';
+        document.getElementById('at-scene-input').disabled = !isGm;
+        document.getElementById('btn-save-scene').classList.toggle('hidden', !isGm);
+
+        const allowWrap = document.getElementById('gm-allow-players-wrap');
+        allowWrap.classList.toggle('hidden', !isGm);
+        document.getElementById('chk-allow-player-rolls').checked = Boolean(tbl.allow_player_rolls);
+
+        document.getElementById('at-notes-textarea').value = tbl.session_notes || '';
+        document.getElementById('at-notes-textarea').disabled = !isGm;
+        document.getElementById('btn-save-at-notes').classList.toggle('hidden', !isGm);
+
+        // Controle de permissão de rolagem
+        const permMsg = document.getElementById('dice-permission-msg');
+        const submitRollBtn = document.getElementById('btn-submit-roll');
+        if (canRoll) {
+          permMsg.textContent = isGm
+            ? 'Controle total do Mestre: role qualquer dado, aplique CD e oculte resultados.'
+            : 'O Mestre liberou rolagens nesta mesa.';
+          submitRollBtn.disabled = false;
+          submitRollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          permMsg.textContent = 'Rolagem restrita ao Mestre desta mesa no momento.';
+          submitRollBtn.disabled = true;
+          submitRollBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        // Participantes e suas fichas vinculadas
+        await renderTableParticipants(tbl);
+        renderActiveTableRolls();
+      }
+
+      async function renderTableParticipants(tbl) {
+        const listEl = document.getElementById('at-participants-list');
+        let members = [];
+
+        if (supabaseClient) {
+          const { data } = await supabaseClient
+            .from('table_members')
+            .select('*, profiles(username, email), characters(*)')
+            .eq('table_id', tbl.id);
+          members = (data || []).map((m) => ({
+            username: m.profiles?.username || 'Aventureiro',
+            role: m.role,
+            character: m.characters
+              ? {
+                  name: m.characters.name,
+                  race: m.characters.race,
+                  class_name: m.characters.class_name,
+                  level: m.characters.level,
+                  ...(m.characters.data || {}),
+                }
+              : null,
+          }));
+        } else {
+          const db = getLocalDB();
+          members = db.table_members
+            .filter((m) => m.table_id === tbl.id)
+            .map((m) => {
+              const u = db.users.find((usr) => usr.id === m.user_id);
+              const ch = db.characters.find((c) => c.id === m.character_id);
+              return {
+                username: u ? u.username : 'Aventureiro',
+                role: m.role,
+                character: ch || null,
+              };
+            });
+        }
+
+        document.getElementById('at-members-count').textContent = `${members.length} participante(s)`;
+        listEl.innerHTML = '';
+
+        members.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'bg-arton-surface border border-arton-border rounded-xl p-3 space-y-2';
+
+          if (m.character) {
+            const d = calculateSheetDerived(m.character);
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-white">${escapeHtml(m.username)}</span>
+                <span class="px-2 py-0.5 rounded bg-arton-elevated text-arton-gold font-semibold">${escapeHtml(m.role)}</span>
+              </div>
+              <div class="bg-arton-card border border-arton-border/80 rounded-lg p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-arton-goldLight">${escapeHtml(m.character.name)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(m.character.race)} • ${escapeHtml(m.character.class_name)} Nív ${d.lvl}</div>
+                </div>
+                <div class="flex gap-2 font-mono text-[11px]">
+                  <span class="text-red-400 font-bold">PV ${m.character.pv_current ?? d.pvMax}/${d.pvMax}</span>
+                  <span class="text-sky-400 font-bold">PM ${m.character.pm_current ?? d.pmMax}/${d.pmMax}</span>
+                  <span class="text-amber-300 font-bold">Def ${d.defense}</span>
+                </div>
+              </div>
+            `;
+          } else {
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-white">${escapeHtml(m.username)}</span>
+                <span class="px-2 py-0.5 rounded bg-arton-elevated text-arton-gold font-semibold">${escapeHtml(m.role)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 italic">Nenhuma ficha vinculada ainda.</div>
+            `;
+          }
+          listEl.appendChild(card);
+        });
+      }
+
+      async function recordTableRoll({ count, sides, modifier, dropLowest, dc, description, isSecret }) {
+        const tbl = userTables.find((t) => t.id === activeTableId);
+        if (!tbl || !currentUser) return;
+
+        const isGm = tbl.gm_id === currentUser.id;
+        if (!isGm && !tbl.allow_player_rolls) {
+          showToast('Apenas o Mestre pode rolar dados nesta mesa no momento.', 'error');
+          return;
+        }
+
+        const safeCount = Math.max(1, Math.min(20, Number(count) || 1));
+        const safeSides = Number(sides) || 20;
+        const safeMod = Math.max(-20, Math.min(50, Number(modifier) || 0));
+        const safeDrop = Math.max(0, Math.min(safeCount - 1, Number(dropLowest) || 0));
+        const safeDc = dc !== null && dc !== '' && !Number.isNaN(Number(dc)) ? Number(dc) : null;
+
+        const rawRolls = [];
+        for (let i = 0; i < safeCount; i++) {
+          rawRolls.push(rollDie(safeSides));
+        }
+
+        // Identifica índices descartados (drop lowest)
+        const indexed = rawRolls.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v || a.i - b.i);
+        const droppedSet = new Set(indexed.slice(0, safeDrop).map((x) => x.i));
+
+        let sum = 0;
+        rawRolls.forEach((v, i) => {
+          if (!droppedSet.has(i)) sum += v;
+        });
+        const total = sum + safeMod;
+
+        const dieName = safeSides === 100 ? 'd%' : `d${safeSides}`;
+        const formula = `${safeCount}${dieName}${safeDrop > 0 ? ' (drop lowest)' : ''}${safeMod !== 0 ? ` ${fmtMod(safeMod)}` : ''}`;
+
+        const entry = {
+          id: generateId('rol'),
+          table_id: tbl.id,
+          user_id: currentUser.id,
+          roller_name: currentUser.username,
+          roller_role: isGm ? 'Mestre' : 'Jogador',
+          formula,
+          description: (description || '').trim() || `Rolagem ${formula}`,
+          results: { dice: rawRolls, droppedIndices: Array.from(droppedSet), sides: safeSides },
+          modifier: safeMod,
+          total,
+          dc: safeDc,
+          is_secret: isGm ? Boolean(isSecret) : false,
+          created_at: new Date().toISOString(),
+        };
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('dice_rolls').insert(entry);
+          if (error) {
+            showToast(`Erro ao registrar rolagem: ${error.message}`, 'error');
+            return;
+          }
+          await loadActiveTableRolls();
+        } else {
+          const db = getLocalDB();
+          db.dice_rolls.unshift(entry);
+          saveLocalDB(db);
+          activeTableRolls.unshift(entry);
+        }
+
+        renderActiveTableRolls();
+      }
+
+      function renderActiveTableRolls() {
+        const listEl = document.getElementById('at-rolls-list');
+        const tbl = userTables.find((t) => t.id === activeTableId);
+        const isGm = tbl && (tbl.gm_id === currentUser?.id);
+
+        if (!activeTableRolls || activeTableRolls.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-6 px-4 rounded-xl bg-arton-surface border border-dashed border-arton-border text-xs text-slate-400">
+              Nenhuma rolagem registrada nesta mesa ainda.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        activeTableRolls.forEach((r) => {
+          const card = document.createElement('div');
+          const hideForPlayer = r.is_secret && !isGm;
+          card.className = `rounded-xl p-3.5 border animate-fade-slide ${
+            r.is_secret ? 'bg-amber-950/25 border-amber-500/40' : 'bg-arton-surface border-arton-border'
+          }`;
+
+          if (hideForPlayer) {
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-amber-300">🛡️ Rolagem Oculta do Mestre</span>
+                <span class="text-slate-500 font-mono text-[11px]">${escapeHtml(r.roller_name)}</span>
+              </div>
+              <p class="text-xs text-slate-400 italic mt-1">O Mestre rolou dados em segredo atrás do escudo...</p>
+            `;
+            listEl.appendChild(card);
+            return;
+          }
+
+          const diceArr = r.results?.dice || [];
+          const droppedSet = new Set(r.results?.droppedIndices || []);
+          const sides = r.results?.sides || 20;
+
+          // Destaque de 20 Natural / 1 Natural em d20
+          let natBadge = '';
+          if (sides === 20 && diceArr.length === 1) {
+            if (diceArr[0] === 20) {
+              natBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-500/40">20 NATURAL!</span>`;
+            } else if (diceArr[0] === 1) {
+              natBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/25 text-red-300 border border-red-500/40">1 NATURAL!</span>`;
+            }
+          }
+
+          let dcBadge = '';
+          if (typeof r.dc === 'number' && !Number.isNaN(r.dc)) {
+            const nat = sides === 20 && diceArr.length === 1 ? diceArr[0] : 0;
+            const ok = nat === 20 ? true : nat === 1 ? false : r.total >= r.dc;
+            dcBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
+              ok
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'bg-red-500/20 text-red-300 border border-red-500/30'
+            }">CD ${r.dc}: ${ok ? 'SUCESSO' : 'FALHA'}</span>`;
+          }
+
+          const chips = diceArr
+            .map((val, idx) =>
+              droppedSet.has(idx)
+                ? `<span class="px-1.5 py-0.5 rounded font-mono text-xs line-through text-slate-500 bg-arton-card">${val}</span>`
+                : `<span class="px-1.5 py-0.5 rounded font-mono text-xs text-arton-goldLight bg-arton-card border border-arton-border">${val}</span>`
+            )
+            .join(' ');
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-white">${escapeHtml(r.description)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-arton-elevated text-arton-gold">${escapeHtml(r.roller_role)}</span>
+                ${r.is_secret ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">OCULTA</span>' : ''}
+                ${natBadge}
+                ${dcBadge}
+              </div>
+              <span class="text-[11px] text-slate-400">${escapeHtml(r.roller_name)}</span>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
+                <span class="font-mono text-slate-400">[${escapeHtml(r.formula)}]</span>
+                ${chips}
+              </div>
+              <div class="font-mono text-xl font-bold text-arton-goldLight bg-arton-card px-3 py-1 rounded-xl border border-arton-gold/30">
+                ${r.total}
+              </div>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO: ABA 4 — REFERÊNCIA T20
+      // =========================================================================
+      function renderReferenceTab() {
+        const container = document.getElementById('ref-content-area');
+        const q = (document.getElementById('ref-search-input').value || '').trim().toLowerCase();
+
+        document.querySelectorAll('.ref-subtab-btn').forEach((btn) => {
+          const active = btn.dataset.refTab === activeRefSubtab;
+          btn.className = active
+            ? 'ref-subtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-arton-ruby text-white cursor-pointer'
+            : 'ref-subtab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-arton-card text-slate-300 border border-arton-border cursor-pointer';
+        });
+
+        if (activeRefSubtab === 'mecanica') {
+          container.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+                <h3 class="font-display text-lg font-bold text-arton-goldLight">Testes, Combate &amp; Perícias</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <li><strong class="text-white">Teste Padrão:</strong> Role <span class="font-mono text-arton-gold">1d20 + Mod. Atributo + Bônus de Perícia</span>. Se igualar ou superar a <strong class="text-white">CD</strong>, você obtém sucesso.</li>
+                  <li><strong class="text-white">Bônus de Perícia:</strong> <span class="font-mono text-arton-gold">⌊Nível/2⌋ + Mod. Atributo + Treino</span> (+2 do 1º ao 6º nível, +4 do 7º ao 14º, +6 do 15º ao 20º).</li>
+                  <li><strong class="text-white">Defesa:</strong> <span class="font-mono text-arton-gold">10 + Mod. Destreza + Bônus de Armadura + Bônus de Escudo + Outros</span>.</li>
+                  <li><strong class="text-white">20 Natural &amp; 1 Natural:</strong> Um 20 natural em ataque ou teste garante sucesso automático (e ameaça crítico conforme a margem da arma); 1 natural resulta em falha automática.</li>
+                </ul>
+              </div>
+
+              <div class="bg-arton-card border border-arton-border rounded-2xl p-5 space-y-3">
+                <h3 class="font-display text-lg font-bold text-arton-goldLight">Modificadores &amp; Compra de 20 Pontos</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs font-mono text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-arton-border text-arton-gold">
+                        <th class="py-2">Valor</th>
+                        <th class="py-2">Modificador</th>
+                        <th class="py-2">Custo (Compra)</th>
+                        <th class="py-2">Valor</th>
+                        <th class="py-2">Modificador</th>
+                        <th class="py-2">Custo (Compra)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-arton-border/50 text-slate-200">
+                      <tr><td class="py-1.5">8</td><td class="text-red-400">-1</td><td>-2 pts</td><td>14</td><td class="text-emerald-300">+2</td><td>4 pts</td></tr>
+                      <tr><td class="py-1.5">9</td><td class="text-red-400">-1</td><td>-1 pt</td><td>15</td><td class="text-emerald-300">+2</td><td>6 pts</td></tr>
+                      <tr><td class="py-1.5">10–11</td><td>+0</td><td>0 / 1 pt</td><td>16</td><td class="text-emerald-300">+3</td><td>8 pts</td></tr>
+                      <tr><td class="py-1.5">12</td><td class="text-emerald-300">+1</td><td>2 pts</td><td>17</td><td class="text-emerald-300">+3</td><td>11 pts</td></tr>
+                      <tr><td class="py-1.5">13</td><td class="text-emerald-300">+1</td><td>3 pts</td><td>18</td><td class="text-emerald-300">+4</td><td>14 pts</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (activeRefSubtab === 'racas') {
+          const filtered = RACES_DATA.filter(
+            (r) => !q || r.name.toLowerCase().includes(q) || r.mods.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q)
+          );
+          container.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${filtered
+                .map(
+                  (r) => `
+                <div class="bg-arton-card border border-arton-border rounded-2xl p-4 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-display font-bold text-sm text-arton-goldLight">${escapeHtml(r.name)}</h4>
+                    <span class="text-[11px] font-mono text-slate-400">${escapeHtml(r.size)} • ${escapeHtml(r.speed)}</span>
+                  </div>
+                  <div class="font-mono text-xs text-emerald-300">${escapeHtml(r.mods)}</div>
+                  <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(r.summary)}</p>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `;
+        } else if (activeRefSubtab === 'classes') {
+          const filtered = CLASSES_DATA.filter(
+            (c) => !q || c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q) || c.keyAttr.toLowerCase().includes(q)
+          );
+          container.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              ${filtered
+                .map(
+                  (c) => `
+                <div class="bg-arton-card border border-arton-border rounded-2xl p-4 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-display font-bold text-sm text-arton-goldLight">${escapeHtml(c.name)}</h4>
+                    <span class="px-2 py-0.5 rounded bg-arton-surface font-mono text-[10px] text-arton-gold border border-arton-border">Chave: ${c.keyAttr}</span>
+                  </div>
+                  <div class="font-mono text-xs text-slate-200">
+                    <span class="text-red-400">${c.pv1} PV</span> (+${c.pvLvl}/nív) • <span class="text-sky-400">${c.pmLvl} PM/nív</span>
+                  </div>
+                  <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(c.role)}</p>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `;
+        } else if (activeRefSubtab === 'niveis') {
+          const filtered = XP_PROGRESS_TABLE.filter(
+            (row) => !q || String(row.lvl).includes(q) || row.tier.toLowerCase().includes(q) || row.perk.toLowerCase().includes(q)
+          );
+          container.innerHTML = `
+            <div class="bg-arton-card border border-arton-border rounded-2xl p-5 overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-arton-border text-arton-gold font-display">
+                    <th class="py-2.5 pr-4">Nível</th>
+                    <th class="py-2.5 px-4">Patamar</th>
+                    <th class="py-2.5 px-4">XP Mínimo</th>
+                    <th class="py-2.5 pl-4">Marcos de Evolução</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-arton-border/50 text-slate-200">
+                  ${filtered
+                    .map(
+                      (r) => `
+                    <tr>
+                      <td class="py-2 pr-4 font-mono font-bold text-arton-goldLight">${r.lvl}º</td>
+                      <td class="py-2 px-4 text-xs text-slate-300">${escapeHtml(r.tier)}</td>
+                      <td class="py-2 px-4 font-mono text-emerald-300">${r.xp.toLocaleString('pt-BR')} XP</td>
+                      <td class="py-2 pl-4 text-xs text-slate-400">${escapeHtml(r.perk)}</td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // NAVEGAÇÃO PRINCIPAL & EVENTOS
+      // =========================================================================
+      function switchMainTab(tabName) {
+        activeMainTab = tabName;
+        document.querySelectorAll('.main-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `panel-${tabName}`);
+        });
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          const active = btn.dataset.mainTab === tabName;
+          btn.classList.toggle('border-arton-ruby', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('border-transparent', !active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+        if (tabName === 'referencia') renderReferenceTab();
+      }
+
+      async function verifySupabaseSchema() {
+        const out = document.getElementById('schema-check-result');
+        out.classList.remove('hidden');
+        if (!supabaseClient) { out.textContent = 'Conecte o Supabase primeiro (URL + Anon Key).'; return; }
+        const lines = [];
+        for (const t of ['profiles', 'characters', 'tables', 'table_members', 'table_invites', 'dice_rolls']) {
+          const { error } = await supabaseClient.from(t).select('id', { head: true, count: 'exact' }).limit(1);
+          lines.push(`${error ? '✗' : '✓'} tabela ${t}${error ? ' — ' + error.message : ''}`);
+        }
+        const zero = '00000000-0000-0000-0000-000000000000';
+        const probes = [['join_table_by_code', { p_code: '__teste__' }], ['accept_invite', { p_invite: zero }], ['link_character', { p_table: zero, p_character: null }]];
+        for (const [fn, args] of probes) {
+          const { error } = await supabaseClient.rpc(fn, args);
+          const missing = error && (error.code === 'PGRST202' || /Could not find the function/i.test(error.message));
+          lines.push(`${missing ? '✗' : '✓'} função ${fn}${missing ? ' — rode supabase/schema.sql' : ''}`);
+        }
+        out.textContent = lines.join('\n');
+      }
+
+      function bindAllEvents() {
+        // Modal Supabase
+        document.getElementById('supabase-sql-block').textContent = SUPABASE_SETUP_SQL;
+        const modal = document.getElementById('supabase-modal');
+
+        document.getElementById('btn-open-sb-auth').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('btn-open-sb-header').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('btn-close-supabase-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+        document.getElementById('btn-verify-schema').addEventListener('click', verifySupabaseSchema);
+
+        document.getElementById('btn-copy-sql').addEventListener('click', () => {
+          copyText(SUPABASE_SETUP_SQL, 'Script SQL copiado! Cole no SQL Editor do Supabase.');
+        });
+
+        document.getElementById('form-supabase-config').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const url = document.getElementById('sb-url-input').value.trim();
+          const key = document.getElementById('sb-key-input').value.trim();
+          localStorage.setItem(STORAGE_KEYS.SB_URL, url);
+          localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
+          const ok = initSupabaseClient();
+          modal.classList.add('hidden');
+          if (ok) {
+            showToast('Supabase conectado com sucesso!', 'success');
+            await checkExistingSession();
+          } else {
+            showToast('Preencha uma URL e Anon Key válidas para conectar.', 'error');
+          }
+        });
+
+        document.getElementById('btn-disconnect-supabase').addEventListener('click', async () => {
+          localStorage.removeItem(STORAGE_KEYS.SB_URL);
+          localStorage.removeItem(STORAGE_KEYS.SB_KEY);
+          initSupabaseClient();
+          modal.classList.add('hidden');
+          showToast('Alternado para Modo Local (localStorage).', 'info');
+          await checkExistingSession();
+        });
+
+        // Alternar abas Criar Conta / Entrar
+        const btnModeSignup = document.getElementById('auth-mode-signup');
+        const btnModeLogin = document.getElementById('auth-mode-login');
+        const formSignup = document.getElementById('form-signup');
+        const formLogin = document.getElementById('form-login');
+
+        btnModeSignup.addEventListener('click', () => {
+          btnModeSignup.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-arton-ruby text-white transition cursor-pointer';
+          btnModeLogin.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          formSignup.classList.remove('hidden');
+          formLogin.classList.add('hidden');
+        });
+
+        btnModeLogin.addEventListener('click', () => {
+          btnModeLogin.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-arton-gold text-arton-bg transition cursor-pointer';
+          btnModeSignup.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          formLogin.classList.remove('hidden');
+          formSignup.classList.add('hidden');
+        });
+
+        formSignup.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await handleSignUp(
+            document.getElementById('signup-username').value.trim(),
+            document.getElementById('signup-email').value.trim(),
+            document.getElementById('signup-password').value,
+            document.getElementById('signup-role').value
+          );
+        });
+
+        formLogin.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await handleLogin(
+            document.getElementById('login-email').value.trim(),
+            document.getElementById('login-password').value
+          );
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', handleLogout);
+
+        // Alternar papel rápido do usuário no cabeçalho
+        document.getElementById('btn-toggle-user-role').addEventListener('click', async () => {
+          if (!currentUser) return;
+          currentUser.role = currentUser.role === 'Mestre' ? 'Jogador' : 'Mestre';
+          if (supabaseClient) {
+            await supabaseClient.from('profiles').update({ default_role: currentUser.role }).eq('id', currentUser.id);
+          } else {
+            const db = getLocalDB();
+            const u = db.users.find((x) => x.id === currentUser.id);
+            if (u) u.role = currentUser.role;
+            saveLocalDB(db);
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(currentUser));
+          }
+          updateHeaderUserUI();
+          renderActiveTableTab();
+          showToast(`Papel alterado para ${currentUser.role}.`, 'info');
+        });
+
+        // 4 Abas principais
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+        });
+
+        // Sub-abas de Fichas & Gerador Nimb
+        document.getElementById('subtab-minhas-fichas').addEventListener('click', () => switchSheetSubtab('minhas'));
+        document.getElementById('subtab-editor-ficha').addEventListener('click', () => {
+          if (!editingSheet) editingSheet = createNimbRandomSheet();
+          switchSheetSubtab('editor');
+          renderSheetEditor();
+        });
+
+        document.getElementById('btn-generate-nimb-hero').addEventListener('click', async () => {
+          editingSheet = createNimbRandomSheet();
+          await saveCharacterToStore(editingSheet);
+          switchSheetSubtab('editor');
+          renderSheetEditor();
+          showToast(`Herói aleatório "${editingSheet.name}" forjado por Nimb!`, 'success');
+        });
+
+        document.getElementById('btn-nimb-randomize-current').addEventListener('click', () => {
+          const keepId = editingSheet?.id;
+          editingSheet = createNimbRandomSheet();
+          if (keepId) editingSheet.id = keepId;
+          renderSheetEditor();
+          showToast('Atributos, raça, classe e perícias sorteados!', 'info');
+        });
+
+        document.getElementById('btn-save-sheet').addEventListener('click', async () => {
+          if (!editingSheet) return;
+          await saveCharacterToStore(editingSheet);
+          showToast(`Ficha "${editingSheet.name}" salva com sucesso!`, 'success');
+        });
+
+        document.getElementById('btn-link-sheet-active-table').addEventListener('click', async () => {
+          if (!editingSheet) return;
+          await saveCharacterToStore(editingSheet);
+          if (!activeTableId) {
+            showToast('Crie ou entre em uma mesa primeiro na aba "Mesas & Convites".', 'error');
+            return;
+          }
+          await linkCharacterToTable(activeTableId, editingSheet.id);
+          showToast(`Ficha "${editingSheet.name}" vinculada à Mesa Ativa!`, 'success');
+        });
+
+        // Campos de identidade e combate da Ficha
+        ['f-name', 'f-level', 'f-race', 'f-class', 'f-origin', 'f-deity'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', () => {
+            if (!editingSheet) return;
+            editingSheet.name = document.getElementById('f-name').value;
+            editingSheet.level = Math.max(1, Math.min(20, Number(document.getElementById('f-level').value) || 1));
+            editingSheet.race = document.getElementById('f-race').value;
+            editingSheet.class_name = document.getElementById('f-class').value;
+            editingSheet.origin = document.getElementById('f-origin').value;
+            editingSheet.deity = document.getElementById('f-deity').value;
+            const d = calculateSheetDerived(editingSheet);
+            editingSheet.pv_current = d.pvMax;
+            editingSheet.pm_current = d.pmMax;
+            renderSheetEditor();
+          });
+        });
+
+        ['f-armor-bonus', 'f-shield-bonus', 'f-other-def'].forEach((id) => {
+          document.getElementById(id).addEventListener('change', () => {
+            if (!editingSheet) return;
+            editingSheet.armor_bonus = Number(document.getElementById('f-armor-bonus').value) || 0;
+            editingSheet.shield_bonus = Number(document.getElementById('f-shield-bonus').value) || 0;
+            editingSheet.other_def = Number(document.getElementById('f-other-def').value) || 0;
+            renderSheetEditor();
+          });
+        });
+
+        ['f-abilities', 'f-equipment', 'f-notes'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', () => {
+            if (!editingSheet) return;
+            editingSheet.abilities = document.getElementById('f-abilities').value;
+            editingSheet.equipment = document.getElementById('f-equipment').value;
+            editingSheet.notes = document.getElementById('f-notes').value;
+          });
+        });
+
+        document.getElementById('btn-reset-point-buy').addEventListener('click', () => {
+          if (!editingSheet) return;
+          editingSheet.attrs = { FOR: 10, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 10 };
+          renderSheetEditor();
+        });
+
+        document.getElementById('btn-roll-4d6-sheet').addEventListener('click', () => {
+          if (!editingSheet) return;
+          ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].forEach((k) => {
+            const rolls = [rollDie(6), rollDie(6), rollDie(6), rollDie(6)].sort((a, b) => a - b);
+            editingSheet.attrs[k] = rolls[1] + rolls[2] + rolls[3];
+          });
+          const d = calculateSheetDerived(editingSheet);
+          editingSheet.pv_current = d.pvMax;
+          editingSheet.pm_current = d.pmMax;
+          renderSheetEditor();
+          showToast('Atributos rolados via 4d6 (descartando o menor)!', 'success');
+        });
+
+        document.querySelectorAll('.vital-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!editingSheet) return;
+            const d = calculateSheetDerived(editingSheet);
+            const delta = Number(btn.dataset.delta);
+            if (btn.dataset.vital === 'pv') {
+              editingSheet.pv_current = Math.max(0, Math.min(d.pvMax, (editingSheet.pv_current ?? d.pvMax) + delta));
+            } else {
+              editingSheet.pm_current = Math.max(0, Math.min(d.pmMax, (editingSheet.pm_current ?? d.pmMax) + delta));
+            }
+            renderSheetEditor();
+          });
+        });
+
+        document.getElementById('btn-full-rest').addEventListener('click', () => {
+          if (!editingSheet) return;
+          const d = calculateSheetDerived(editingSheet);
+          editingSheet.pv_current = d.pvMax;
+          editingSheet.pm_current = d.pmMax;
+          renderSheetEditor();
+          showToast('Descanso completo: PV e PM restaurados ao máximo!', 'success');
+        });
+
+        // Mesas & Convites
+        document.getElementById('form-new-table').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('t-name').value.trim();
+          const desc = document.getElementById('t-desc').value.trim();
+          if (!name) return;
+          e.target.reset();
+          await createTableInStore(name, desc);
+        });
+
+        document.getElementById('form-join-table-code').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const code = document.getElementById('input-join-code').value;
+          e.target.reset();
+          await joinTableByCode(code);
+        });
+
+        // Mesa Ativa: Cena, Código, Notas, Permissão de Rolagem e Convite
+        document.getElementById('btn-save-scene').addEventListener('click', async () => {
+          const scene = document.getElementById('at-scene-input').value.trim();
+          await updateTableFields(activeTableId, { current_scene: scene });
+          showToast('Cena atual atualizada!', 'success');
+        });
+
+        document.getElementById('btn-copy-at-code').addEventListener('click', () => {
+          const tbl = userTables.find((t) => t.id === activeTableId);
+          if (tbl) copyText(tbl.invite_code, `Código ${tbl.invite_code} copiado!`);
+        });
+
+        document.getElementById('chk-allow-player-rolls').addEventListener('change', async (e) => {
+          await updateTableFields(activeTableId, { allow_player_rolls: e.target.checked });
+          showToast(e.target.checked ? 'Rolagens liberadas aos jogadores.' : 'Rolagens restritas ao Mestre.', 'info');
+        });
+
+        document.getElementById('form-at-invite').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('at-invite-email');
+          await sendTableInvite(activeTableId, inp.value);
+          inp.value = '';
+        });
+
+        document.getElementById('btn-save-at-notes').addEventListener('click', async () => {
+          const notes = document.getElementById('at-notes-textarea').value;
+          await updateTableFields(activeTableId, { session_notes: notes });
+          showToast('Notas da sessão salvas!', 'success');
+        });
+
+        // Console de Rolagem do Mestre na Mesa Ativa
+        document.querySelectorAll('.die-quick-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const sides = Number(btn.dataset.die);
+            await recordTableRoll({
+              count: Number(document.getElementById('r-count').value) || 1,
+              sides,
+              modifier: Number(document.getElementById('r-mod').value) || 0,
+              dropLowest: 0,
+              dc: document.getElementById('r-dc').value,
+              description: document.getElementById('r-desc').value || `Rolagem ${sides === 100 ? 'd%' : 'd' + sides}`,
+              isSecret: document.getElementById('dice-secret-chk').checked,
+            });
+          });
+        });
+
+        document.getElementById('form-table-roll').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await recordTableRoll({
+            count: Number(document.getElementById('r-count').value) || 1,
+            sides: Number(document.getElementById('r-sides').value) || 20,
+            modifier: Number(document.getElementById('r-mod').value) || 0,
+            dropLowest: Number(document.getElementById('r-drop').value) || 0,
+            dc: document.getElementById('r-dc').value,
+            description: document.getElementById('r-desc').value,
+            isSecret: document.getElementById('dice-secret-chk').checked,
+          });
+        });
+
+        document.querySelectorAll('.t20-shortcut-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const type = btn.dataset.t20Shortcut;
+            const mod = Number(document.getElementById('r-mod').value) || 0;
+            const dc = document.getElementById('r-dc').value;
+            const isSecret = document.getElementById('dice-secret-chk').checked;
+
+            if (type === '4d6') {
+              await recordTableRoll({
+                count: 4,
+                sides: 6,
+                modifier: 0,
+                dropLowest: 1,
+                dc: null,
+                description: 'Atributo 4d6 (Descartando Menor)',
+                isSecret,
+              });
+            } else {
+              const titles = {
+                iniciativa: 'Teste de Iniciativa',
+                ataque: 'Teste de Ataque',
+                resistencia: 'Teste de Resistência',
+              };
+              await recordTableRoll({
+                count: 1,
+                sides: 20,
+                modifier: mod,
+                dropLowest: 0,
+                dc,
+                description: titles[type] || 'Teste T20',
+                isSecret,
+              });
+            }
+          });
+        });
+
+        document.getElementById('btn-clear-table-rolls').addEventListener('click', async () => {
+          if (!activeTableId) return;
+          if (supabaseClient) {
+            await supabaseClient.from('dice_rolls').delete().eq('table_id', activeTableId);
+          } else {
+            const db = getLocalDB();
+            db.dice_rolls = db.dice_rolls.filter((r) => r.table_id !== activeTableId);
+            saveLocalDB(db);
+          }
+          activeTableRolls = [];
+          renderActiveTableRolls();
+          showToast('Histórico de rolagens limpo.', 'info');
+        });
+
+        // Sub-abas de Referência T20
+        document.querySelectorAll('.ref-subtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeRefSubtab = btn.dataset.refTab;
+            renderReferenceTab();
+          });
+        });
+
+        document.getElementById('ref-search-input').addEventListener('input', renderReferenceTab);
+      }
+
+      // Inicialização
+      initSheetEditorSelects();
+      initSupabaseClient();
+      bindAllEvents();
+      checkExistingSession();
+    })();
+  </script>
+</body>
+</html>
